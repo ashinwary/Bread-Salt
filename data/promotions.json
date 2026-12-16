@@ -1,0 +1,57 @@
+{
+  "note": "SAMPLE promotions for testing only. They are not real offers, so every one is switched off (\"active\": false). Bread & SaltBot only mentions or applies a promotion when \"active\" is true and today's date, day and time meet its eligibility. Times and dates are Mississauga time (America/Toronto).",
+  "timezone": "America/Toronto",
+  "promotions": [
+    {
+      "id": "sample-weekday-lunch-10",
+      "name": "SAMPLE: Weekday Lunch 10% Off",
+      "rule": "10% off Express Lunch items, Monday to Friday, 11:00 am to 3:00 pm, dine-in or pickup.",
+      "discount": { "type": "percent", "value": "10" },
+      "eligibility": {
+        "start_date": null,
+        "end_date": null,
+        "days": ["mon", "tue", "wed", "thu", "fri"],
+        "start_time": "11:00",
+        "end_time": "15:00",
+        "menus": ["Express Lunch"],
+        "order_types": ["dine-in", "pickup"],
+        "min_order_subtotal": null
+      },
+      "active": false
+    },
+    {
+      "id": "sample-family-platter-10-off",
+      "name": "SAMPLE: $10 Off Family Platters",
+      "rule": "$10.00 off a pickup order that includes a Family Platter, when the order subtotal is $80.00 or more before tax.",
+      "discount": { "type": "fixed_amount", "value": "10.00" },
+      "eligibility": {
+        "start_date": null,
+        "end_date": null,
+        "days": [],
+        "start_time": null,
+        "end_time": null,
+        "menus": ["Family Platters"],
+        "order_types": ["pickup"],
+        "min_order_subtotal": "80.00"
+      },
+      "active": false
+    },
+    {
+      "id": "sample-new-year-5",
+      "name": "SAMPLE: New Year 5% Off",
+      "rule": "5% off any order from December 26 to January 1.",
+      "discount": { "type": "percent", "value": "5" },
+      "eligibility": {
+        "start_date": "2026-12-26",
+        "end_date": "2027-01-01",
+        "days": [],
+        "start_time": null,
+        "end_time": null,
+        "menus": [],
+        "order_types": [],
+        "min_order_subtotal": null
+      },
+      "active": false
+    }
+  ]
+}

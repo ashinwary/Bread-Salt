@@ -1,4 +1,5 @@
-// Free, rule-based chat answers built only from data/restaurant.json and data/menu.json.
+// Free, rule-based chat answers built only from data/restaurant.json, data/menu.json
+// and data/promotions.json (active, eligible promotions only).
 // Used when the Claude API is not available (no key, no credit, or an error), so the
 // chatbot still helps guests without any paid AI call.
 const fs = require('fs');
@@ -7,6 +8,9 @@ const path = require('path');
 const DATA_DIR = path.join(__dirname, '..', 'data');
 const restaurant = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'restaurant.json'), 'utf8'));
 const menuData = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'menu.json'), 'utf8'));
+const { loadPromotionsFile, availablePromotions, describePromotion } = require('./promotions');
+
+const PROMOTIONS = loadPromotionsFile();
 
 const MAX_ITEMS_SHOWN = 8;
 
@@ -141,6 +145,22 @@ function menuOverview() {
   return `Our menu has: ${names}. Ask me about any of these, or a dish by name, and I'll give you the prices.`;
 }
 
+// Lists only promotions that are switched on and valid right now; never invents one.
+function promotionsAnswer(now) {
+  const live = availablePromotions(PROMOTIONS.promotions, now, PROMOTIONS.timeZone);
+  if (live.length === 0) {
+    return (
+      "We don't have any promotions running right now, so I can't apply a discount or code. " +
+      `For any other offer, please ask the restaurant at ${restaurant.phone}.`
+    );
+  }
+  return [
+    'Promotions available right now:',
+    ...live.map(describePromotion),
+    'The restaurant takes the discount off when you pay, if your order meets the conditions, and confirms the final total including tax.',
+  ].join('\n');
+}
+
 function capabilities() {
   return (
     "I can help with our menu and prices, hours, location, reservations, catering and online ordering. " +
@@ -187,6 +207,10 @@ const INFO_RULES = [
     },
   },
   {
+    test: (t) => hasAny(t, /\b(promo\w*|deals?|discount\w*|coupons?|vouchers?|codes?|sale|% off)\b/),
+    answer: (t, now) => promotionsAnswer(now),
+  },
+  {
     // The data has no allergen, halal, gluten or spice details, so say so honestly.
     test: (t) =>
       hasAny(t, /\b(halal|gluten|nuts?|peanuts?|allerg\w*|dairy|lactose|spicy|spice|ingredients?|celiac|egg|eggs|keto)\b/),
@@ -200,9 +224,10 @@ const THANKS = /\b(thanks|thank you|thx|cheers|appreciate)\b/;
 const OVERVIEW = /\b(menu|what do you (have|serve|offer)|what kind of food|options|recommend\w*|popular|best)\b/;
 
 // Returns a reply string built only from the data files. Never throws for normal text.
-function answerFromData(message) {
+// `now` decides which promotions are eligible; it defaults to the current time.
+function answerFromData(message, now = new Date()) {
   const text = String(message || '').toLowerCase();
-  const parts = INFO_RULES.filter((rule) => rule.test(text)).map((rule) => rule.answer(text));
+  const parts = INFO_RULES.filter((rule) => rule.test(text)).map((rule) => rule.answer(text, now));
 
   const items = findMenuItems(message);
   if (items.length) parts.push(describeItems(items));
