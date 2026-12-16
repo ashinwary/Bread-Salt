@@ -127,6 +127,8 @@ CREATE TABLE IF NOT EXISTS chat_logs (
   fallback     BOOLEAN NOT NULL,
   created_at   TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+-- Why the chatbot sent its fallback reply (shown to staff only). Added after launch.
+ALTER TABLE chat_logs ADD COLUMN IF NOT EXISTS error TEXT;
 
 -- Per-visitor submission counts for basic spam protection. Stores a salted hash, never the raw IP.
 CREATE TABLE IF NOT EXISTS rate_limits (
