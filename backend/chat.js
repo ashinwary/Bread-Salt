@@ -4,6 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const Anthropic = require('@anthropic-ai/sdk');
 const { logChatExchange } = require('./chatLog');
+const { answerFromData } = require('./faqBot');
 
 const ROOT_DIR = path.join(__dirname, '..');
 
@@ -13,10 +14,6 @@ const MAX_MESSAGE_LENGTH = 2000;
 const MAX_HISTORY_MESSAGES = 20;
 
 const restaurantData = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'data', 'restaurant.json'), 'utf8'));
-
-const FALLBACK_REPLY =
-  "Sorry, I'm having trouble answering right now. Please try again in a moment, " +
-  `or call us at ${restaurantData.phone} and we'll be happy to help.`;
 
 // Builds the system prompt once: the prompt file with the data files filled in.
 function buildSystemPrompt() {
@@ -29,11 +26,15 @@ function buildSystemPrompt() {
 
 const SYSTEM_PROMPT = buildSystemPrompt();
 
-// Created on first use so a missing key fails per request (with the fallback reply), not at startup.
+// Created on first use so a missing key fails per request (with the built-in answer), not at startup.
 let anthropic = null;
 function getClient() {
   if (!anthropic) anthropic = new Anthropic(); // reads ANTHROPIC_API_KEY from the environment
   return anthropic;
+}
+
+function hasApiKey() {
+  return typeof process.env.ANTHROPIC_API_KEY === 'string' && process.env.ANTHROPIC_API_KEY.trim() !== '';
 }
 
 // Keeps only well-formed user/assistant text turns, most recent last, starting with a user turn.
@@ -120,14 +121,27 @@ async function handleChat(requestBody) {
 
   let reply = null;
   let problem = null;
-  try {
-    ({ text: reply, problem } = await askClaude(messages));
-  } catch (error) {
-    problem = describeClaudeError(error);
+  if (!hasApiKey()) {
+    problem = 'ANTHROPIC_API_KEY is not set.';
+  } else {
+    // Tried on every message, so Claude answers again as soon as the key and credit work.
+    try {
+      ({ text: reply, problem } = await askClaude(messages));
+    } catch (error) {
+      problem = describeClaudeError(error);
+    }
   }
-  if (problem) console.error('Chat problem:', problem);
-  await logChatExchange(message, reply || FALLBACK_REPLY, !reply, problem);
-  return { status: 200, body: { reply: reply || FALLBACK_REPLY, fallback: !reply } };
+
+  if (reply) {
+    await logChatExchange(message, reply, false, null);
+    return { status: 200, body: { reply, fallback: false } };
+  }
+
+  // No Claude reply: answer for free from the restaurant's data files instead.
+  console.error('Chat problem:', problem);
+  const builtInReply = answerFromData(message);
+  await logChatExchange(message, builtInReply, true, `Built-in helper answered. ${problem}`);
+  return { status: 200, body: { reply: builtInReply, fallback: true } };
 }
 
 module.exports = { handleChat };

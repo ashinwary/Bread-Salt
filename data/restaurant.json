@@ -12,5 +12,6 @@
   "phone": "905-277-2521",
   "email": "Info@breadsaltcuisine.com",
   "hours": "Monday - Sunday, 11:00am - 12:00am",
+  "online_ordering": "https://www.breadsaltcuisine.com/online-ordering/bread-and-salt/menu/order-settings/",
   "logo": "frontend/assets/logo.png"
 }
