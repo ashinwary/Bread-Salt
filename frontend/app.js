@@ -335,3 +335,40 @@
     });
   });
 })();
+
+// Gallery reels: swap the poster for Instagram's player only when a visitor taps it.
+// Without JavaScript the link simply opens the reel on Instagram.
+(function () {
+  // Instagram's player is a 4:5 video plus about 210px of header and footer.
+  function fitReelFrame(frame) {
+    frame.style.height = Math.round(frame.clientWidth * 1.25 + 210) + "px";
+  }
+
+  function playReel(link) {
+    const id = link.dataset.reelId;
+    if (!/^[A-Za-z0-9_-]+$/.test(id)) return false;
+    const frame = document.createElement("iframe");
+    frame.className = "reel-frame";
+    frame.src = "https://www.instagram.com/reel/" + id + "/embed/";
+    frame.title = "Instagram video: " + (link.parentElement.querySelector("figcaption") || {}).textContent;
+    frame.allow = "autoplay; encrypted-media; picture-in-picture";
+    frame.setAttribute("allowfullscreen", "");
+    link.replaceWith(frame);
+    fitReelFrame(frame);
+    frame.focus();
+    return true;
+  }
+
+  // On phones the tiles are too narrow for the player, so the link opens Instagram (or its app) instead.
+  const phone = window.matchMedia("(max-width: 560px)");
+
+  document.querySelectorAll(".reel-link[data-reel-id]").forEach(function (link) {
+    link.addEventListener("click", function (e) {
+      if (!phone.matches && playReel(link)) e.preventDefault();
+    });
+  });
+
+  window.addEventListener("resize", function () {
+    document.querySelectorAll(".reel-frame").forEach(fitReelFrame);
+  });
+})();

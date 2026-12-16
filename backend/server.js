@@ -6,7 +6,8 @@ const path = require('path');
 require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
 
 const express = require('express');
-const { handleChat } = require('./chat');
+const { handleChat, CHAT_RATE_LIMIT_PER_HOUR } = require('./chat');
+const { checkRateLimitIfPossible } = require('./http');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -16,6 +17,7 @@ app.use(express.json({ limit: '100kb' }));
 app.use(express.static(FRONTEND_DIR));
 
 app.post('/api/chat', async (req, res) => {
+  if (!(await checkRateLimitIfPossible(req, res, 'chat', CHAT_RATE_LIMIT_PER_HOUR))) return;
   const result = await handleChat(req.body);
   res.status(result.status).json(result.body);
 });
