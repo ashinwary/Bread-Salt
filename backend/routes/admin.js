@@ -4,7 +4,7 @@
 // PATCH { resource, id, status }                                                  updates a record's status
 // POST  { action: "setup" }                                                      creates tables and re-seeds the menu from data/
 const { query } = require('../db');
-const { sendJson, allowMethods, readJsonBody, requireDatabase, isAdminRequest, withErrors } = require('../http');
+const { sendJson, allowMethods, readJsonBody, requireDatabase, isAdminConfigured, isAdminRequest, withErrors } = require('../http');
 const v = require('../validate');
 const { setupDatabase } = require('../db/setup');
 
@@ -94,6 +94,9 @@ async function runSetup(req, res) {
 module.exports = withErrors(async (req, res) => {
   if (!allowMethods(req, res, ['GET', 'PATCH', 'POST'])) return;
   res.setHeader('Cache-Control', 'no-store');
+  if (!isAdminConfigured()) {
+    return sendJson(res, 503, { error: 'Admin is locked: ADMIN_TOKEN is missing in this deployment or shorter than 24 characters.' });
+  }
   if (!isAdminRequest(req)) return sendJson(res, 401, { error: 'Not authorized.' });
   if (!requireDatabase(res)) return;
 
