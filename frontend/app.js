@@ -113,3 +113,55 @@
     }
   });
 })();
+
+// Motion: hero slideshow and scroll reveals. Skipped when the visitor prefers reduced motion.
+(function () {
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!reduceMotion) document.documentElement.classList.add("motion-ok");
+  startHeroSlideshow(reduceMotion);
+  revealOnScroll(reduceMotion);
+
+  function startHeroSlideshow(reduce) {
+    const SLIDE_MS = 6500;
+    const slides = document.querySelectorAll(".hero-slide");
+    const pauseBtn = document.getElementById("hero-pause");
+    if (reduce || slides.length < 2 || !pauseBtn) return;
+
+    let current = 0;
+    let timer = null;
+    const show = (i) => {
+      slides[current].classList.remove("is-active");
+      current = i % slides.length;
+      slides[current].classList.add("is-active");
+    };
+    const play = () => { timer = setInterval(() => show(current + 1), SLIDE_MS); };
+    const pause = () => { clearInterval(timer); timer = null; };
+
+    pauseBtn.hidden = false;
+    pauseBtn.addEventListener("click", () => {
+      const paused = !timer;
+      paused ? play() : pause();
+      pauseBtn.setAttribute("aria-pressed", String(!paused));
+      pauseBtn.setAttribute("aria-label", paused ? "Pause photo slideshow" : "Play photo slideshow");
+    });
+    // Lazy slides only start loading once the slideshow is running.
+    slides.forEach((img) => img.removeAttribute("loading"));
+    play();
+  }
+
+  function revealOnScroll(reduce) {
+    const items = document.querySelectorAll(".reveal");
+    if (reduce || !("IntersectionObserver" in window)) {
+      items.forEach((el) => el.classList.add("is-visible"));
+      return;
+    }
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add("is-visible");
+        io.unobserve(entry.target);
+      });
+    }, { rootMargin: "0px 0px -10% 0px" });
+    items.forEach((el) => io.observe(el));
+  }
+})();
