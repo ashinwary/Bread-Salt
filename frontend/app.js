@@ -1,5 +1,5 @@
 // Bread & Salt frontend logic
-// Chat widget: UI only. Replies with a fixed mock message; no API calls yet.
+// Chat widget: sends messages to the backend (/api/chat) and shows the replies.
 
 // Mobile nav: close the CSS-only dropdown after a link is tapped.
 (function () {
@@ -11,8 +11,13 @@
 })();
 
 (function () {
-  const MOCK_REPLY = "Hi! I’m Bread & Salt. My AI brain isn’t connected yet.";
-  const REPLY_DELAY_MS = 600;
+  const CHAT_ENDPOINT = "/api/chat";
+  const HISTORY_LIMIT = 10; // recent turns sent along with each new message
+  const REQUEST_TIMEOUT_MS = 60000;
+  const ERROR_REPLY = "Sorry, I couldn’t reach our chat assistant just now. Please check your connection and try again.";
+
+  // Successful exchanges only, as { role: "user" | "assistant", content }.
+  const history = [];
 
   const chat = document.getElementById("chat");
   const toggle = document.getElementById("chat-toggle");
@@ -55,16 +60,56 @@
     if (e.key === "Escape" && chat.classList.contains("is-open")) closeChat();
   });
 
-  form.addEventListener("submit", (e) => {
+  // Posts the message plus recent history; resolves to the reply text or throws.
+  async function fetchReply(text) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+    try {
+      const res = await fetch(CHAT_ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: text, conversationHistory: history.slice(-HISTORY_LIMIT) }),
+        signal: controller.signal,
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data || typeof data.reply !== "string") {
+        throw new Error((data && data.error) || "Chat request failed with status " + res.status);
+      }
+      return data;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  function setBusy(busy) {
+    input.disabled = busy;
+    form.querySelector("button[type=submit]").disabled = busy;
+    messages.setAttribute("aria-busy", busy ? "true" : "false");
+  }
+
+  form.addEventListener("submit", async (e) => {
     e.preventDefault();
     const text = input.value.trim();
-    if (!text) return;
+    if (!text || input.disabled) return;
     addBubble(text, "user");
     input.value = "";
+    setBusy(true);
     const typing = addBubble("Typing…", "bot typing");
-    setTimeout(() => {
+
+    try {
+      const data = await fetchReply(text);
+      addBubble(data.reply, "bot");
+      // Keep the server's fallback apology out of the history Claude sees next time.
+      if (!data.fallback) {
+        history.push({ role: "user", content: text }, { role: "assistant", content: data.reply });
+      }
+    } catch (err) {
+      console.error("Chat error:", err);
+      addBubble(ERROR_REPLY, "bot");
+    } finally {
       typing.remove();
-      addBubble(MOCK_REPLY, "bot");
-    }, REPLY_DELAY_MS);
+      setBusy(false);
+      input.focus();
+    }
   });
 })();
