@@ -36,6 +36,10 @@
       showLogin("That password was not accepted.");
       throw new Error("Not authorized");
     }
+    if (res.status === 503 && /Admin is locked/.test(data.error || "")) {
+      showLogin(data.error);
+      throw new Error(data.error);
+    }
     if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
     return data;
   }
@@ -177,7 +181,7 @@
 
   loginForm.addEventListener("submit", (event) => {
     event.preventDefault();
-    sessionStorage.setItem(TOKEN_KEY, tokenInput.value);
+    sessionStorage.setItem(TOKEN_KEY, tokenInput.value.trim());
     tokenInput.value = "";
     showDashboard();
   });

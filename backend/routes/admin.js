@@ -4,7 +4,7 @@
 // PATCH { resource, id, status }                                                  updates a record's status
 // POST  { action: "setup" }                                                      creates tables and re-seeds the menu from data/
 const { query } = require('../db');
-const { sendJson, allowMethods, readJsonBody, requireDatabase, isAdminRequest, withErrors } = require('../http');
+const { sendJson, allowMethods, readJsonBody, requireDatabase, isAdminConfigured, isAdminRequest, withErrors } = require('../http');
 const v = require('../validate');
 const { setupDatabase } = require('../db/setup');
 
@@ -94,9 +94,22 @@ async function runSetup(req, res) {
 module.exports = withErrors(async (req, res) => {
   if (!allowMethods(req, res, ['GET', 'PATCH', 'POST'])) return;
   res.setHeader('Cache-Control', 'no-store');
+  if (!isAdminConfigured()) {
+    return sendJson(res, 503, { error: 'Admin is locked: ADMIN_TOKEN is missing in this deployment or shorter than 24 characters.' });
+  }
   if (!isAdminRequest(req)) return sendJson(res, 401, { error: 'Not authorized.' });
   if (!requireDatabase(res)) return;
 
+  try {
+    await routeAdminRequest(req, res);
+  } catch (error) {
+    // Signed-in staff see the real database error so setup problems can be fixed.
+    console.error('Admin database error:', error.message);
+    sendJson(res, 500, { error: describeDatabaseError(error) });
+  }
+});
+
+async function routeAdminRequest(req, res) {
   if (req.method === 'PATCH') return updateStatus(req, res);
   if (req.method === 'POST') return runSetup(req, res);
   const resource = req.query.resource;
@@ -105,4 +118,19 @@ module.exports = withErrors(async (req, res) => {
   }
   if (resource === 'orders' && req.query.id) return getOrder(res, req.query.id);
   return listRecords(req, res, resource);
-});
+}
+
+// Plain-language hint for common setup problems, followed by the database's own message.
+function describeDatabaseError(error) {
+  const code = error.code ? ` [${error.code}]` : '';
+  const detail = `${error.message}${code}`;
+  if (error.code === '42P01') return `The tables don't exist yet. Press "Set up database / reload menu". (${detail})`;
+  if (/password authentication failed|Tenant or user not found/i.test(error.message)) {
+    return `The database rejected the username or password in the connection string. (${detail})`;
+  }
+  if (/certificate|SSL|TLS/i.test(error.message)) return `Secure connection to the database failed. (${detail})`;
+  if (['ENOTFOUND', 'ENETUNREACH', 'ECONNREFUSED', 'ETIMEDOUT'].includes(error.code)) {
+    return `Could not reach the database server. With Supabase, use the pooler connection string (port 6543). (${detail})`;
+  }
+  return `Database error: ${detail}`;
+}

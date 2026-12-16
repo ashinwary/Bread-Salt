@@ -71,12 +71,20 @@ async function checkRateLimit(req, res, action, max) {
   return true;
 }
 
+const MIN_ADMIN_TOKEN_LENGTH = 24;
+
+// True when ADMIN_TOKEN is set and long enough; admin stays locked otherwise.
+function isAdminConfigured() {
+  return (process.env.ADMIN_TOKEN || '').trim().length >= MIN_ADMIN_TOKEN_LENGTH;
+}
+
 // Compares hashes so the check takes the same time whatever the input.
+// Spaces around either value are ignored, since copy-paste often adds them.
 function isAdminRequest(req) {
-  const expected = process.env.ADMIN_TOKEN || '';
-  if (expected.length < 24) return false; // refuse to run admin with a missing or weak token
+  if (!isAdminConfigured()) return false;
+  const expected = process.env.ADMIN_TOKEN.trim();
   const header = String(req.headers.authorization || '');
-  const given = header.startsWith('Bearer ') ? header.slice(7) : '';
+  const given = header.startsWith('Bearer ') ? header.slice(7).trim() : '';
   const a = crypto.createHash('sha256').update(given).digest();
   const b = crypto.createHash('sha256').update(expected).digest();
   return crypto.timingSafeEqual(a, b);
@@ -94,4 +102,4 @@ function withErrors(handler) {
   };
 }
 
-module.exports = { sendJson, allowMethods, readJsonBody, requireDatabase, checkRateLimit, isAdminRequest, withErrors };
+module.exports = { sendJson, allowMethods, readJsonBody, requireDatabase, checkRateLimit, isAdminConfigured, isAdminRequest, withErrors };

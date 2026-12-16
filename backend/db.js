@@ -27,6 +27,7 @@ function poolConfig(url) {
   const isLocal = LOCAL_HOSTS.includes(host) || parsed.searchParams.has('host');
   if (isLocal) return { connectionString: url };
   parsed.searchParams.delete('sslmode');
+  parsed.searchParams.delete('supa'); // Supabase's own marker, not a Postgres setting
   const isSupabase = /(^|\.)(supabase\.co|supabase\.com)$/.test(host);
   return { connectionString: parsed.toString(), ssl: { rejectUnauthorized: !isSupabase } };
 }
