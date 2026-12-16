@@ -7,9 +7,9 @@
     reservations: ["id", "date", "time", "party_size", "name", "phone", "email", "notes", "status"],
     enquiries: ["id", "created_at", "type", "name", "phone", "email", "event_date", "guests", "details", "status"],
     contact: ["id", "created_at", "name", "phone", "email", "message", "status"],
-    chat: ["id", "created_at", "user_message", "reply", "fallback"],
+    chat: ["id", "created_at", "user_message", "reply", "fallback", "error"],
   };
-  const LONG_COLUMNS = ["notes", "details", "message", "user_message", "reply"];
+  const LONG_COLUMNS = ["notes", "details", "message", "user_message", "reply", "error"];
 
   const loginForm = document.getElementById("login-form");
   const tokenInput = document.getElementById("admin-token");

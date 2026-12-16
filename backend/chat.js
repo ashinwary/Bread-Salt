@@ -70,27 +70,36 @@ async function askClaude(messages) {
   });
 
   if (response.stop_reason === 'refusal') {
-    return null;
+    const category = response.stop_details && response.stop_details.category;
+    return { text: null, problem: `Claude declined to answer (refusal${category ? `: ${category}` : ''}).` };
   }
   const text = response.content
     .filter((block) => block.type === 'text')
     .map((block) => block.text)
     .join('')
     .trim();
-  return text || null;
+  return text ? { text, problem: null } : { text: null, problem: `Empty reply (stop reason: ${response.stop_reason}).` };
 }
 
-// Logs which kind of failure happened, without logging the request contents.
-function logClaudeError(error) {
+// Describes which kind of failure happened, without the request contents.
+// Saved to the chat log (staff only) and printed to the server log; never sent to visitors.
+function describeClaudeError(error) {
+  const detail = error && error.message ? error.message : String(error);
   if (error instanceof Anthropic.AuthenticationError) {
-    console.error('Claude API: authentication failed. Check ANTHROPIC_API_KEY.');
-  } else if (error instanceof Anthropic.RateLimitError) {
-    console.error('Claude API: rate limited.');
-  } else if (error instanceof Anthropic.APIError) {
-    console.error(`Claude API error ${error.status}: ${error.message}`);
-  } else {
-    console.error('Chat error:', error && error.message ? error.message : error);
+    return `The Claude API rejected ANTHROPIC_API_KEY (401). Check the key in Vercel. ${detail}`;
   }
+  if (error instanceof Anthropic.PermissionDeniedError) return `The API key isn't allowed to use this model (403). ${detail}`;
+  if (error instanceof Anthropic.NotFoundError) return `Model or endpoint not found (404). ${detail}`;
+  if (error instanceof Anthropic.RateLimitError) return `Rate limited by the Claude API (429). ${detail}`;
+  if (error instanceof Anthropic.BadRequestError) {
+    return /credit balance/i.test(detail)
+      ? `The Anthropic account has no credit left. Add credit in the Claude Console billing page. ${detail}`
+      : `The Claude API rejected the request (400). ${detail}`;
+  }
+  if (error instanceof Anthropic.APIConnectionError) return `Could not reach the Claude API. ${detail}`;
+  if (error instanceof Anthropic.APIError) return `Claude API error ${error.status}. ${detail}`;
+  if (/ANTHROPIC_API_KEY|apiKey/i.test(detail)) return `ANTHROPIC_API_KEY is missing in this deployment. ${detail}`;
+  return `Chat error: ${detail}`;
 }
 
 // Validates a request body and returns { status, body } for the HTTP response.
@@ -110,12 +119,14 @@ async function handleChat(requestBody) {
   const messages = [...sanitizeHistory(conversationHistory), { role: 'user', content: message }];
 
   let reply = null;
+  let problem = null;
   try {
-    reply = await askClaude(messages);
+    ({ text: reply, problem } = await askClaude(messages));
   } catch (error) {
-    logClaudeError(error);
+    problem = describeClaudeError(error);
   }
-  await logChatExchange(message, reply || FALLBACK_REPLY, !reply);
+  if (problem) console.error('Chat problem:', problem);
+  await logChatExchange(message, reply || FALLBACK_REPLY, !reply, problem);
   return { status: 200, body: { reply: reply || FALLBACK_REPLY, fallback: !reply } };
 }
 

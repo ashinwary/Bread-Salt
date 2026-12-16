@@ -36,7 +36,7 @@ const RESOURCES = {
   },
   chat: {
     table: 'chat_logs',
-    columns: 'id, user_message, reply, fallback, created_at',
+    columns: "id, user_message, reply, fallback, to_jsonb(chat_logs) ->> 'error' AS error, created_at",
     orderBy: 'created_at DESC',
     statuses: null,
   },
