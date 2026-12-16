@@ -12,19 +12,21 @@ const ROOT_DIR = path.join(__dirname, '..');
 // Current recommended model per Anthropic's models overview.
 const CLAUDE_MODEL = 'claude-opus-5-5';
 const MAX_MESSAGE_LENGTH = 2000;
-const MAX_HISTORY_MESSAGES = 20;
+const MAX_HISTORY_MESSAGES = 10; // recent turns only, to keep each request small
 // Messages one visitor can send per hour; stops scripts from running up Claude API costs.
 const CHAT_RATE_LIMIT_PER_HOUR = 60;
 
 const restaurantData = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'data', 'restaurant.json'), 'utf8'));
 
-// Builds the system prompt once: the prompt file with the data files filled in.
+// Builds the system prompt once: the prompt file with data/restaurant.json and data/menu.json
+// filled in as grounding context. The JSON is compacted (no indentation) to save tokens;
+// names and price strings are passed through unchanged.
 function buildSystemPrompt() {
   const template = fs.readFileSync(path.join(ROOT_DIR, 'prompts', 'system-prompt.md'), 'utf8');
-  const menuJson = fs.readFileSync(path.join(ROOT_DIR, 'data', 'menu.json'), 'utf8');
+  const menuData = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'data', 'menu.json'), 'utf8'));
   return template
-    .replace('{{RESTAURANT_DATA}}', () => JSON.stringify(restaurantData, null, 2))
-    .replace('{{MENU_DATA}}', () => menuJson.trim());
+    .replace('{{RESTAURANT_DATA}}', () => JSON.stringify(restaurantData))
+    .replace('{{MENU_DATA}}', () => JSON.stringify(menuData));
 }
 
 const SYSTEM_PROMPT = buildSystemPrompt();
@@ -160,4 +162,11 @@ async function handleChat(requestBody) {
   return { status: 200, body: { reply: builtInReply, fallback: true } };
 }
 
-module.exports = { handleChat, buildPromotionsBlock, CHAT_RATE_LIMIT_PER_HOUR };
+module.exports = {
+  handleChat,
+  buildSystemPrompt,
+  buildPromotionsBlock,
+  sanitizeHistory,
+  MAX_HISTORY_MESSAGES,
+  CHAT_RATE_LIMIT_PER_HOUR,
+};
