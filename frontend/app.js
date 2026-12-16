@@ -99,7 +99,7 @@
     try {
       const data = await fetchReply(text);
       addBubble(data.reply, "bot");
-      // Keep the server's fallback apology out of the history Claude sees next time.
+      // Keep built-in (non-Claude) answers out of the history Claude sees next time.
       if (!data.fallback) {
         history.push({ role: "user", content: text }, { role: "assistant", content: data.reply });
       }

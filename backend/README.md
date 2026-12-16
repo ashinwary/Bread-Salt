@@ -16,7 +16,7 @@ See `.env.example` at the repo root. Never commit real values.
 | `DATABASE_URL` | Postgres connection string (Supabase Transaction pooler or Neon pooled URL; `POSTGRES_URL` from Vercel's Supabase integration also works). Without it, `/api/menu` serves `data/` files and form endpoints answer 503. |
 | `ADMIN_TOKEN` | Password for `/admin.html` and `/api/admin`. At least 24 characters, or admin stays locked. |
 | `IP_HASH_SALT` | Salt for hashing visitor IPs in spam limits (raw IPs are never stored). |
-| `ANTHROPIC_API_KEY` | Chatbot (`/api/chat`). |
+| `ANTHROPIC_API_KEY` | Chatbot (`/api/chat`). Optional: without it, or when the API fails (for example no credit), the chat answers from `data/` with the free built-in helper (`backend/faqBot.js`), and switches back to Claude automatically once the key works. |
 
 ## Run locally
 
