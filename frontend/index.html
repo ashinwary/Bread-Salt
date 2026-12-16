@@ -32,7 +32,7 @@
           <li><a href="#catering">Catering</a></li>
           <li><a href="#visit">Hours &amp; Location</a></li>
           <li><a class="btn btn-small btn-outline" href="https://www.breadsaltcuisine.com/online-ordering/bread-and-salt/menu/order-settings/" target="_blank" rel="noopener">Order online</a></li>
-          <li><a class="btn btn-small" href="https://app.tableo.com/widget/bread-and-salt-afghan-cuisine-rstoran-nan-nmk-canada" target="_blank" rel="noopener">Reserve</a></li>
+          <li><a class="btn btn-small" href="#reserve" data-form-tab="reserve">Reserve</a></li>
         </ul>
       </nav>
     </div>
@@ -56,7 +56,7 @@
         <h1>Authentic Afghan cooking, served like family.</h1>
         <p class="hero-lead">Charcoal-grilled kebabs, handmade Mantu dumplings and fragrant Kabuli Palow, made from recipes passed down through generations.</p>
         <div class="hero-actions">
-          <a class="btn" href="https://app.tableo.com/widget/bread-and-salt-afghan-cuisine-rstoran-nan-nmk-canada" target="_blank" rel="noopener">Book a table</a>
+          <a class="btn" href="#reserve" data-form-tab="reserve">Book a table</a>
           <a class="btn btn-ghost hero-order" href="https://www.breadsaltcuisine.com/online-ordering/bread-and-salt/menu/order-settings/" target="_blank" rel="noopener">Order online</a>
           <a class="btn btn-ghost" href="#menu">See the menu</a>
           <a class="btn btn-ghost" href="#catering">Catering</a>
@@ -185,7 +185,7 @@
             <div class="offer-body">
               <h3>Catering</h3>
               <p>Kebab platters, Kabuli Palow, Mantu and fresh naan for office lunches, family gatherings and celebrations. Tell us the date and number of guests and we will help plan the menu.</p>
-              <a class="btn" href="https://www.breadsaltcuisine.com/catering/" target="_blank" rel="noopener">Plan your catering</a>
+              <a class="btn" href="#enquire" data-form-tab="enquire" data-enquiry-type="catering">Plan your catering</a>
             </div>
           </article>
           <article class="offer reveal">
@@ -193,11 +193,75 @@
             <div class="offer-body">
               <h3>Private events</h3>
               <p>Birthdays, engagements and team dinners in our Mississauga dining room, with a shared Afghan feast served to your table.</p>
-              <a class="btn btn-outline" href="https://www.breadsaltcuisine.com/private-events/" target="_blank" rel="noopener">Enquire about an event</a>
+              <a class="btn btn-outline" href="#enquire" data-form-tab="enquire" data-enquiry-type="private_event">Enquire about an event</a>
             </div>
           </article>
         </div>
         <p class="offer-call">Prefer to talk it through? Call us at <a href="tel:+19052772521">905-277-2521</a>.</p>
+      </div>
+    </section>
+
+    <!-- 4d. Reservations, catering enquiries and messages (sent to /api/*, shown on /admin.html) -->
+    <section class="section get-in-touch" id="book" aria-labelledby="book-title">
+      <div class="container">
+        <div class="section-head">
+          <h2 id="book-title">Book, plan or ask</h2>
+          <p>Send us a request and we will call or email you to confirm.</p>
+        </div>
+
+        <div class="form-card">
+          <div class="form-tabs" role="tablist" aria-label="Choose a form">
+            <button type="button" role="tab" id="tab-reserve" aria-controls="reserve" aria-selected="true">Reserve a table</button>
+            <button type="button" role="tab" id="tab-enquire" aria-controls="enquire" aria-selected="false" tabindex="-1">Catering &amp; events</button>
+            <button type="button" role="tab" id="tab-contact" aria-controls="contact" aria-selected="false" tabindex="-1">Message us</button>
+          </div>
+
+          <form class="site-form" id="reserve" role="tabpanel" aria-labelledby="tab-reserve" data-endpoint="/api/reservations" novalidate>
+            <div class="form-grid">
+              <div class="field"><label for="r-name">Name</label><input id="r-name" name="name" autocomplete="name" maxlength="100" required></div>
+              <div class="field"><label for="r-phone">Phone</label><input id="r-phone" name="phone" type="tel" autocomplete="tel" maxlength="25" required></div>
+              <div class="field"><label for="r-email">Email <span class="optional">(optional)</span></label><input id="r-email" name="email" type="email" autocomplete="email" maxlength="254"></div>
+              <div class="field"><label for="r-party">Guests</label><input id="r-party" name="partySize" type="number" inputmode="numeric" min="1" max="50" value="2" required></div>
+              <div class="field"><label for="r-date">Date</label><input id="r-date" name="date" type="date" data-min-today required></div>
+              <div class="field"><label for="r-time">Time</label><input id="r-time" name="time" type="time" step="900" required></div>
+              <div class="field field-wide"><label for="r-notes">Anything we should know? <span class="optional">(optional)</span></label><textarea id="r-notes" name="notes" rows="3" maxlength="1000" placeholder="Occasion, high chair, seating preference…"></textarea></div>
+            </div>
+            <div class="hp" aria-hidden="true"><label for="r-website">Leave this empty</label><input id="r-website" name="website" tabindex="-1" autocomplete="off"></div>
+            <div class="form-actions"><button class="btn" type="submit">Request a table</button><p class="form-status" role="status" aria-live="polite"></p></div>
+          </form>
+
+          <form class="site-form" id="enquire" role="tabpanel" aria-labelledby="tab-enquire" data-endpoint="/api/enquiries" novalidate hidden>
+            <div class="form-grid">
+              <fieldset class="field field-wide choice">
+                <legend>What are you planning?</legend>
+                <label><input type="radio" name="type" value="catering" checked> Catering</label>
+                <label><input type="radio" name="type" value="private_event"> Private event at the restaurant</label>
+              </fieldset>
+              <div class="field"><label for="e-name">Name</label><input id="e-name" name="name" autocomplete="name" maxlength="100" required></div>
+              <div class="field"><label for="e-phone">Phone</label><input id="e-phone" name="phone" type="tel" autocomplete="tel" maxlength="25" aria-describedby="e-contact-hint"></div>
+              <div class="field"><label for="e-email">Email</label><input id="e-email" name="email" type="email" autocomplete="email" maxlength="254" aria-describedby="e-contact-hint"></div>
+              <div class="field"><label for="e-date">Event date <span class="optional">(optional)</span></label><input id="e-date" name="eventDate" type="date" data-min-today></div>
+              <div class="field"><label for="e-guests">Guests <span class="optional">(optional)</span></label><input id="e-guests" name="guests" type="number" inputmode="numeric" min="1" max="2000"></div>
+              <p class="field-hint field-wide" id="e-contact-hint">Give us a phone number or an email address, or both.</p>
+              <div class="field field-wide"><label for="e-details">Tell us about it</label><textarea id="e-details" name="details" rows="4" maxlength="3000" required placeholder="Type of event, dishes you have in mind, budget…"></textarea></div>
+            </div>
+            <div class="hp" aria-hidden="true"><label for="e-website">Leave this empty</label><input id="e-website" name="website" tabindex="-1" autocomplete="off"></div>
+            <div class="form-actions"><button class="btn" type="submit">Send enquiry</button><p class="form-status" role="status" aria-live="polite"></p></div>
+          </form>
+
+          <form class="site-form" id="contact" role="tabpanel" aria-labelledby="tab-contact" data-endpoint="/api/contact" novalidate hidden>
+            <div class="form-grid">
+              <div class="field field-wide"><label for="c-name">Name</label><input id="c-name" name="name" autocomplete="name" maxlength="100" required></div>
+              <div class="field"><label for="c-phone">Phone</label><input id="c-phone" name="phone" type="tel" autocomplete="tel" maxlength="25" aria-describedby="c-contact-hint"></div>
+              <div class="field"><label for="c-email">Email</label><input id="c-email" name="email" type="email" autocomplete="email" maxlength="254" aria-describedby="c-contact-hint"></div>
+              <p class="field-hint field-wide" id="c-contact-hint">Give us a phone number or an email address, or both.</p>
+              <div class="field field-wide"><label for="c-message">Message</label><textarea id="c-message" name="message" rows="4" maxlength="3000" required></textarea></div>
+            </div>
+            <div class="hp" aria-hidden="true"><label for="c-website">Leave this empty</label><input id="c-website" name="website" tabindex="-1" autocomplete="off"></div>
+            <div class="form-actions"><button class="btn" type="submit">Send message</button><p class="form-status" role="status" aria-live="polite"></p></div>
+          </form>
+        </div>
+        <p class="offer-call">Need an answer today? Call us at <a href="tel:+19052772521">905-277-2521</a>.</p>
       </div>
     </section>
 
@@ -247,8 +311,9 @@
           <li><a href="#about">About</a></li>
           <li><a href="#menu">Menu</a></li>
           <li><a href="#visit">Hours &amp; Location</a></li>
-          <li><a href="https://www.breadsaltcuisine.com/private-events/" target="_blank" rel="noopener">Private events</a></li>
-          <li><a href="https://www.breadsaltcuisine.com/catering/" target="_blank" rel="noopener">Catering</a></li>
+          <li><a href="#enquire" data-form-tab="enquire" data-enquiry-type="private_event">Private events</a></li>
+          <li><a href="#enquire" data-form-tab="enquire" data-enquiry-type="catering">Catering</a></li>
+          <li><a href="#contact" data-form-tab="contact">Contact us</a></li>
         </ul>
       </nav>
       <div>
@@ -265,7 +330,7 @@
     <a href="tel:+19052772521">Call</a>
     <a href="https://maps.google.com/?cid=9198445653881868951" target="_blank" rel="noopener">Directions</a>
     <a class="quick-order" href="https://www.breadsaltcuisine.com/online-ordering/bread-and-salt/menu/order-settings/" target="_blank" rel="noopener">Order</a>
-    <a class="quick-reserve" href="https://app.tableo.com/widget/bread-and-salt-afghan-cuisine-rstoran-nan-nmk-canada" target="_blank" rel="noopener">Reserve</a>
+    <a class="quick-reserve" href="#reserve" data-form-tab="reserve">Reserve</a>
   </nav>
 
   <!-- Chat widget (mock, no API) -->

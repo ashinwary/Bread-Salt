@@ -165,3 +165,173 @@
     items.forEach((el) => io.observe(el));
   }
 })();
+
+// Reservation, catering/event and contact forms: tabs, links that open a tab, and sending to the API.
+// Requests are reviewed by staff on /admin.html. All messages are set with textContent.
+(function () {
+  const card = document.querySelector(".form-card");
+  if (!card) return;
+  const tabs = Array.from(card.querySelectorAll('[role="tab"]'));
+  const forms = Array.from(card.querySelectorAll(".site-form"));
+  const REQUEST_TIMEOUT_MS = 20000;
+  const NETWORK_ERROR = "We couldn’t send that just now. Please check your connection and try again, or call us at 905-277-2521.";
+
+  function showTab(id) {
+    tabs.forEach((tab) => {
+      const selected = tab.getAttribute("aria-controls") === id;
+      tab.setAttribute("aria-selected", String(selected));
+      tab.tabIndex = selected ? 0 : -1;
+    });
+    forms.forEach((form) => { form.hidden = form.id !== id; });
+  }
+
+  tabs.forEach((tab, index) => {
+    tab.addEventListener("click", () => showTab(tab.getAttribute("aria-controls")));
+    tab.addEventListener("keydown", (event) => {
+      const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+      if (!step) return;
+      const next = tabs[(index + step + tabs.length) % tabs.length];
+      next.focus();
+      showTab(next.getAttribute("aria-controls"));
+    });
+  });
+
+  // Links such as "Reserve" or "Plan your catering" open the matching form.
+  document.querySelectorAll("[data-form-tab]").forEach((link) => {
+    link.addEventListener("click", (event) => {
+      event.preventDefault();
+      const id = link.dataset.formTab;
+      showTab(id);
+      const type = link.dataset.enquiryType;
+      if (type) {
+        const radio = document.querySelector(`#enquire input[name="type"][value="${type}"]`);
+        if (radio) radio.checked = true;
+      }
+      const navToggle = document.getElementById("nav-toggle");
+      if (navToggle) navToggle.checked = false;
+      history.replaceState(null, "", `#${id}`);
+      card.scrollIntoView({ block: "start" });
+      const firstField = document.querySelector(`#${id} input:not([type="radio"]):not([tabindex="-1"])`);
+      if (firstField) firstField.focus({ preventScroll: true });
+    });
+  });
+
+  const hashTarget = location.hash.slice(1);
+  if (forms.some((form) => form.id === hashTarget)) showTab(hashTarget);
+
+  // Dates can't be in the past (local date, YYYY-MM-DD).
+  const now = new Date();
+  const today = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  document.querySelectorAll("[data-min-today]").forEach((input) => { input.min = today; });
+
+  function setStatus(form, text, kind) {
+    const status = form.querySelector(".form-status");
+    status.textContent = text;
+    status.className = `form-status${kind ? ` is-${kind}` : ""}`;
+  }
+
+  function clearErrors(form) {
+    form.querySelectorAll(".field-error").forEach((el) => el.remove());
+    form.querySelectorAll('[aria-invalid="true"]').forEach((el) => {
+      el.removeAttribute("aria-invalid");
+      const describedBy = (el.getAttribute("aria-describedby") || "").split(" ").filter((id) => !id.endsWith("-error"));
+      if (describedBy.length) el.setAttribute("aria-describedby", describedBy.join(" "));
+      else el.removeAttribute("aria-describedby");
+    });
+  }
+
+  function showFieldError(form, name, message) {
+    const input = form.elements[name];
+    if (!input || input instanceof RadioNodeList) return false;
+    const error = document.createElement("p");
+    error.className = "field-error";
+    error.id = `${input.id}-error`;
+    error.textContent = message.charAt(0).toUpperCase() + message.slice(1);
+    input.insertAdjacentElement("afterend", error);
+    input.setAttribute("aria-invalid", "true");
+    input.setAttribute("aria-describedby", `${input.getAttribute("aria-describedby") || ""} ${error.id}`.trim());
+    return true;
+  }
+
+  // Browser checks plus "phone or email" where both are optional. Returns true when the form can be sent.
+  function validate(form) {
+    let valid = true;
+    Array.from(form.elements).forEach((el) => {
+      if (!el.name || el.name === "website" || el.type === "radio" || el.checkValidity()) return;
+      showFieldError(form, el.name, el.validationMessage);
+      valid = false;
+    });
+    const phone = form.elements.phone;
+    const email = form.elements.email;
+    if (phone && email && !phone.required && !phone.value.trim() && !email.value.trim()) {
+      showFieldError(form, "phone", "Please give a phone number or an email address.");
+      valid = false;
+    }
+    return valid;
+  }
+
+  const NUMBER_FIELDS = ["partySize", "guests"];
+
+  function formToJson(form) {
+    const body = {};
+    new FormData(form).forEach((value, key) => {
+      const text = String(value).trim();
+      if (text === "") return;
+      body[key] = NUMBER_FIELDS.includes(key) ? Number(text) : text;
+    });
+    return body;
+  }
+
+  async function send(form) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+    try {
+      const res = await fetch(form.dataset.endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(formToJson(form)),
+        signal: controller.signal,
+      });
+      const data = await res.json().catch(() => ({}));
+      return { ok: res.ok, status: res.status, data };
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  forms.forEach((form) => {
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      clearErrors(form);
+      setStatus(form, "");
+      if (!validate(form)) {
+        setStatus(form, "Please check the highlighted fields.", "error");
+        const firstInvalid = form.querySelector('[aria-invalid="true"]');
+        if (firstInvalid) firstInvalid.focus();
+        return;
+      }
+
+      const button = form.querySelector('button[type="submit"]');
+      button.disabled = true;
+      setStatus(form, "Sending…");
+      try {
+        const { ok, data } = await send(form);
+        if (ok) {
+          form.reset();
+          form.querySelectorAll("[data-min-today]").forEach((input) => { input.min = today; });
+          setStatus(form, data.message || "Thanks! We received your request.", "success");
+          return;
+        }
+        const fieldErrors = data.fields || {};
+        Object.entries(fieldErrors).forEach(([name, message]) => {
+          showFieldError(form, name, String(message).replace(new RegExp(`^${name}\\s+(?=(must|is|cannot)\\b)`), ""));
+        });
+        setStatus(form, data.error || NETWORK_ERROR, "error");
+      } catch {
+        setStatus(form, NETWORK_ERROR, "error");
+      } finally {
+        button.disabled = false;
+      }
+    });
+  });
+})();
