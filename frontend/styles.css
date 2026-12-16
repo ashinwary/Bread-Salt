@@ -31,6 +31,7 @@ body {
 img { max-width: 100%; display: block; }
 a { color: var(--pomegranate); }
 a:hover { color: var(--saffron-dark); }
+a[href^="tel:"] { white-space: nowrap; }
 h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 500; line-height: 1.12; letter-spacing: -0.01em; margin: 0 0 0.5em; }
 h2 { font-size: clamp(1.8rem, 4vw, 2.6rem); }
 p { margin: 0 0 1em; }
@@ -252,6 +253,8 @@ address { font-style: normal; font-size: 1.1rem; margin-bottom: 0.4rem; }
 .footer-grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 2rem; }
 .footer-brand { font-family: var(--font-display); font-size: 1.6rem; font-weight: 700; color: var(--white); margin-bottom: 0.4rem; }
 .site-footer ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.45rem; }
+/* Taller tap targets for footer links on touch screens. */
+@media (pointer: coarse) { .site-footer ul { gap: 0; } .site-footer ul a { display: inline-block; padding: 0.6rem 0; } }
 .copyright { border-top: 1px solid rgba(255,255,255,0.12); margin-top: 2.5rem; padding-top: 1.25rem; font-size: 0.85rem; color: #aab3cb; }
 
 /* Responsive */

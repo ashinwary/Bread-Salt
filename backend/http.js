@@ -53,22 +53,47 @@ function clientIpHash(req) {
 
 const RATE_LIMIT_WINDOW_MINUTES = 60;
 
-// Returns false (and answers 429) once a visitor has made `max` submissions of `action` within the window.
-async function checkRateLimit(req, res, action, max) {
-  const ipHash = clientIpHash(req);
+// How many times this visitor has recorded `action` within the window.
+async function countRecentActions(req, action) {
   const [{ count }] = await query(
     `SELECT count(*)::int AS count FROM rate_limits
      WHERE ip_hash = $1 AND action = $2 AND created_at > now() - make_interval(mins => $3)`,
-    [ipHash, action, RATE_LIMIT_WINDOW_MINUTES],
+    [clientIpHash(req), action, RATE_LIMIT_WINDOW_MINUTES],
   );
-  if (count >= max) {
-    sendJson(res, 429, { error: 'Too many requests. Please try again later or call the restaurant.' });
-    return false;
-  }
-  await query('INSERT INTO rate_limits (ip_hash, action) VALUES ($1, $2)', [ipHash, action]);
+  return count;
+}
+
+async function recordAction(req, action) {
+  await query('INSERT INTO rate_limits (ip_hash, action) VALUES ($1, $2)', [clientIpHash(req), action]);
   // Keep the table small: drop entries older than a day.
   await query("DELETE FROM rate_limits WHERE created_at < now() - interval '1 day'");
+}
+
+function sendTooManyRequests(res) {
+  res.setHeader('Retry-After', String(RATE_LIMIT_WINDOW_MINUTES * 60));
+  sendJson(res, 429, { error: 'Too many requests. Please try again later or call the restaurant.' });
+}
+
+// Returns false (and answers 429) once a visitor has made `max` submissions of `action` within the window.
+async function checkRateLimit(req, res, action, max) {
+  if ((await countRecentActions(req, action)) >= max) {
+    sendTooManyRequests(res);
+    return false;
+  }
+  await recordAction(req, action);
   return true;
+}
+
+// Like checkRateLimit, but never blocks because of a database problem: used where the
+// feature still works without a database (the chatbot).
+async function checkRateLimitIfPossible(req, res, action, max) {
+  if (!isDatabaseConfigured()) return true;
+  try {
+    return await checkRateLimit(req, res, action, max);
+  } catch (error) {
+    console.error(`Rate limit check skipped for ${action}:`, error.message);
+    return true;
+  }
 }
 
 const MIN_ADMIN_TOKEN_LENGTH = 24;
@@ -80,6 +105,24 @@ function isAdminConfigured() {
 
 // Compares hashes so the check takes the same time whatever the input.
 // Spaces around either value are ignored, since copy-paste often adds them.
+const MAX_FAILED_ADMIN_LOGINS = 10;
+
+// True once this visitor has sent too many wrong admin tokens within the window.
+// Database errors are ignored here so staff can still sign in and run "Set up database"
+// before the rate_limits table exists.
+async function isAdminLockedOut(req) {
+  try {
+    return (await countRecentActions(req, 'admin_failed_login')) >= MAX_FAILED_ADMIN_LOGINS;
+  } catch (error) {
+    console.error('Admin lockout check skipped:', error.message);
+    return false;
+  }
+}
+
+async function recordFailedAdminLogin(req) {
+  await recordAction(req, 'admin_failed_login').catch((error) => console.error('Failed admin login not recorded:', error.message));
+}
+
 function isAdminRequest(req) {
   if (!isAdminConfigured()) return false;
   const expected = process.env.ADMIN_TOKEN.trim();
@@ -102,4 +145,7 @@ function withErrors(handler) {
   };
 }
 
-module.exports = { sendJson, allowMethods, readJsonBody, requireDatabase, checkRateLimit, isAdminConfigured, isAdminRequest, withErrors };
+module.exports = {
+  sendJson, allowMethods, readJsonBody, requireDatabase, checkRateLimit, checkRateLimitIfPossible, sendTooManyRequests,
+  isAdminConfigured, isAdminRequest, isAdminLockedOut, recordFailedAdminLogin, withErrors,
+};
