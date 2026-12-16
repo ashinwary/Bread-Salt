@@ -12,6 +12,8 @@ const ROOT_DIR = path.join(__dirname, '..');
 const CLAUDE_MODEL = 'claude-opus-5-5';
 const MAX_MESSAGE_LENGTH = 2000;
 const MAX_HISTORY_MESSAGES = 10; // recent turns only, to keep each request small
+// Messages one visitor can send per hour; stops scripts from running up Claude API costs.
+const CHAT_RATE_LIMIT_PER_HOUR = 60;
 
 const restaurantData = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'data', 'restaurant.json'), 'utf8'));
 
@@ -146,4 +148,4 @@ async function handleChat(requestBody) {
   return { status: 200, body: { reply: builtInReply, fallback: true } };
 }
 
-module.exports = { handleChat, buildSystemPrompt, sanitizeHistory, MAX_HISTORY_MESSAGES };
+module.exports = { handleChat, buildSystemPrompt, sanitizeHistory, MAX_HISTORY_MESSAGES, CHAT_RATE_LIMIT_PER_HOUR };
