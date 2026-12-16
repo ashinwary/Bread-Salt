@@ -1,0 +1,16 @@
+{
+  "name": "Bread & Salt Afghan Cuisine",
+  "source": "https://www.breadsaltcuisine.com",
+  "address": {
+    "street": "1492 Dundas St E",
+    "city": "Mississauga",
+    "province": "ON",
+    "postal_code": "L4X 1L4",
+    "country": "Canada",
+    "note": "Located in the same shopping center as Walmart and Costco."
+  },
+  "phone": "905-277-2521",
+  "email": "Info@breadsaltcuisine.com",
+  "hours": "Monday - Sunday, 11:00am - 12:00am",
+  "logo": "frontend/assets/logo.png"
+}

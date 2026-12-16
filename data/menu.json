@@ -1,0 +1,1089 @@
+{
+  "source": "https://www.breadsaltcuisine.com/menus/",
+  "retrieved": "2026-12-16",
+  "currency": "CAD",
+  "menus": [
+    {
+      "menu": "Express Lunch",
+      "sections": [
+        {
+          "section": "Wraps",
+          "items": [
+            {
+              "name": "Veggie Wrap",
+              "prices": [
+                "$9.99"
+              ]
+            },
+            {
+              "name": "Chicken Wrap",
+              "prices": [
+                "$9.99"
+              ]
+            },
+            {
+              "name": "Beef Wrap",
+              "prices": [
+                "$9.99"
+              ]
+            }
+          ],
+          "note": "For $9.99"
+        },
+        {
+          "section": "Lunch Specials",
+          "items": [
+            {
+              "name": "Chicken Poutine",
+              "prices": [
+                "$11.99"
+              ]
+            },
+            {
+              "name": "Chicken on Rice",
+              "prices": [
+                "$11.99"
+              ]
+            },
+            {
+              "name": "Beef on Rice",
+              "prices": [
+                "$11.99"
+              ]
+            }
+          ],
+          "note": "For $11.99"
+        },
+        {
+          "section": "Vegan Specials",
+          "items": [
+            {
+              "name": "Sabzi Palak",
+              "prices": [
+                "$13.99"
+              ]
+            },
+            {
+              "name": "Mixed Veggies",
+              "prices": [
+                "$13.99"
+              ]
+            },
+            {
+              "name": "Daal",
+              "prices": [
+                "$13.99"
+              ]
+            },
+            {
+              "name": "Grilled Potato",
+              "prices": [
+                "$13.99"
+              ]
+            },
+            {
+              "name": "Qorma-e-Lubia",
+              "prices": [
+                "$13.99"
+              ]
+            }
+          ],
+          "note": "Served with your choice of rice or naan bread. For $13.99"
+        },
+        {
+          "section": "Grill Specials",
+          "items": [
+            {
+              "name": "Monday - Beef Seekh and Chicken Chaplee",
+              "description": "One skewer of minced beef with herbs & spices and a spicy patty of minced chicken prepared with herbs & spices.",
+              "prices": [
+                "$15.99"
+              ]
+            },
+            {
+              "name": "Tuesday - Tandoori Chicken",
+              "description": "One skewer of chicken breast marinated in our spicy tandoori seasoning.",
+              "prices": [
+                "$15.99"
+              ]
+            },
+            {
+              "name": "Wednesday - Chicken Tikka",
+              "description": "One skewer of chicken breast marinated in mild spices.",
+              "prices": [
+                "$15.99"
+              ]
+            },
+            {
+              "name": "Thursday - Beef Chaplee and Chicken Chaplee",
+              "description": "One spicy patty of minced beef and one spicy patty of minced chicken prepared with herbs & spices.",
+              "prices": [
+                "$15.99"
+              ]
+            },
+            {
+              "name": "Friday - Chicken Seekh and Beef Chaplee",
+              "description": "One skewer of minced chicken with herbs & spices (mixed fresh daily) and one spicy patty of minced beef prepared with herbs & spices.",
+              "prices": [
+                "$15.99"
+              ]
+            }
+          ],
+          "note": "Served with salad & a choice of rice, fries, or naan bread. For $15.99"
+        }
+      ],
+      "note": "Monday to Friday, 11:00 am to 3:00 pm (except holidays)"
+    },
+    {
+      "menu": "Appetizers",
+      "sections": [
+        {
+          "section": "Appetizers",
+          "items": [
+            {
+              "name": "Eggplant Borani",
+              "description": "Tender eggplant simmered in a rich tomato sauce and finished with a drizzle of yogurt.",
+              "prices": [
+                "$9.99"
+              ]
+            },
+            {
+              "name": "Mantu Dumplings",
+              "description": "Dumplings filled with ground beef, onions, and herbs.",
+              "prices": [
+                "5 pieces $9.99",
+                "10 pieces $16.99"
+              ]
+            },
+            {
+              "name": "Aushak Dumplings",
+              "description": "Afghan dumplings stuffed with seasoned leeks, topped with a tangy yogurt sauce.",
+              "prices": [
+                "5 pieces $9.99",
+                "10 pieces $16.99"
+              ]
+            },
+            {
+              "name": "Poutine",
+              "description": "Fries topped with cheese curds and gravy.",
+              "prices": [
+                "$9.99",
+                "Add chicken $15.99"
+              ]
+            },
+            {
+              "name": "Appetizer Share Platter",
+              "description": "Eggplant Borani, Mantu dumplings, wings, fries & Bolani.",
+              "prices": [
+                "$33.99"
+              ]
+            },
+            {
+              "name": "Wings",
+              "description": "Choice of mild, spicy, honey garlic, or lemon pepper.",
+              "prices": [
+                "1/2 pound $9.99",
+                "1 pound $15.99"
+              ]
+            },
+            {
+              "name": "Bolani",
+              "description": "Crispy flatbreads stuffed with seasoned potatoes or leeks, served with yogurt sauce.",
+              "prices": [
+                "Potato $8.99",
+                "Leeks $10.99",
+                "Tandoori Bolani +$2"
+              ]
+            },
+            {
+              "name": "Samosa",
+              "description": "Stuffed with potatoes & peas, served with cilantro yogurt sauce.",
+              "prices": [
+                "5 pieces $7.99",
+                "10 pieces $13.99"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "menu": "Salads",
+      "sections": [
+        {
+          "section": "Salads",
+          "items": [
+            {
+              "name": "Greek Salad",
+              "description": "Fresh veggies, feta cheese, and olives in a zesty dressing.",
+              "prices": [
+                "Regular $11.99",
+                "Add chicken $16.99"
+              ]
+            },
+            {
+              "name": "Caesar Salad",
+              "description": "Romaine, Caesar dressing, croutons and parmesan.",
+              "prices": [
+                "Regular $11.99",
+                "Add chicken $16.99"
+              ]
+            },
+            {
+              "name": "House Salad",
+              "description": "Fresh vegetables, tomatoes, and cucumbers.",
+              "prices": [
+                "Small $3.99",
+                "Regular $8.99",
+                "Add chicken $15.99"
+              ]
+            },
+            {
+              "name": "Cucumber, Mint Yogurt",
+              "prices": [
+                "$6.99"
+              ]
+            },
+            {
+              "name": "Homemade Plain Yogurt",
+              "prices": [
+                "$4.99"
+              ]
+            },
+            {
+              "name": "Salata",
+              "description": "Onions, tomatoes, cilantro, and mint with lemon juice.",
+              "prices": [
+                "$4.99"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "menu": "Grills",
+      "sections": [
+        {
+          "section": "Chicken",
+          "items": [
+            {
+              "name": "Chicken Tikka",
+              "description": "Mild chicken breast marinated in Afghan spices.",
+              "prices": [
+                "Skewer only $10.99",
+                "Plate $15.49",
+                "Dinner plate $18.99"
+              ]
+            },
+            {
+              "name": "Tandoori Tikka",
+              "description": "Spicy chicken breast in signature tandoori spices.",
+              "prices": [
+                "Skewer only $11.99",
+                "Plate $16.49",
+                "Dinner plate $19.99"
+              ]
+            },
+            {
+              "name": "Chicken Seekh",
+              "description": "Two skewers of minced chicken with Afghan herbs and spices.",
+              "prices": [
+                "Skewer only $5.49",
+                "Plate $15.49",
+                "Dinner plate $18.49"
+              ]
+            },
+            {
+              "name": "Chicken Chaplee",
+              "description": "Spicy minced chicken patties.",
+              "prices": [
+                "Skewer only $6.49",
+                "Plate $16.49",
+                "Dinner plate $19.99"
+              ]
+            }
+          ]
+        },
+        {
+          "section": "Lamb",
+          "items": [
+            {
+              "name": "Lamb Chops",
+              "description": "Chopan kabob marinated in Afghan spices.",
+              "prices": [
+                "Skewer only $13.99",
+                "Plate $19.99",
+                "Dinner plate $22.99"
+              ]
+            },
+            {
+              "name": "Lamb Tikka",
+              "description": "Lamb tenderloin marinated with Afghan spices.",
+              "prices": [
+                "Skewer only $12.49",
+                "Plate $18.99",
+                "Dinner plate $21.99"
+              ]
+            }
+          ]
+        },
+        {
+          "section": "Grilled Wings",
+          "items": [
+            {
+              "name": "Appetizer",
+              "prices": [
+                "1/2 pound $9.99",
+                "1 pound $15.99"
+              ]
+            },
+            {
+              "name": "Meal",
+              "prices": [
+                "1/2 pound + fries $13.99",
+                "1 pound $19.99"
+              ]
+            }
+          ]
+        },
+        {
+          "section": "Beef",
+          "items": [
+            {
+              "name": "Beef Tikka",
+              "description": "Marinated beef tenderloin.",
+              "prices": [
+                "Skewer only $12.99",
+                "Plate $17.49",
+                "Dinner plate $20.99"
+              ]
+            },
+            {
+              "name": "Beef Seekh",
+              "description": "Two skewers of seasoned minced beef.",
+              "prices": [
+                "Skewer only $6.49",
+                "Plate $15.49",
+                "Dinner plate $18.99"
+              ]
+            },
+            {
+              "name": "Chaplee Kabob",
+              "description": "Spicy minced beef patties.",
+              "prices": [
+                "Skewer only $6.49",
+                "Plate $16.49",
+                "Dinner plate $19.99"
+              ]
+            }
+          ]
+        },
+        {
+          "section": "Mix Kabob",
+          "items": [
+            {
+              "name": "Mix Seekh",
+              "description": "1 chicken & 1 beef seekh.",
+              "prices": [
+                "Plate $17.49",
+                "Dinner plate $20.49"
+              ]
+            },
+            {
+              "name": "Mix Chaplee",
+              "description": "1 chicken & 1 beef chaplee patty.",
+              "prices": [
+                "Plate $18.49",
+                "Dinner plate $21.49"
+              ]
+            }
+          ]
+        },
+        {
+          "section": "Fish",
+          "items": [
+            {
+              "name": "Grilled Salmon",
+              "prices": [
+                "Skewer only $11.99",
+                "Plate $16.99",
+                "Dinner plate $21.99"
+              ]
+            },
+            {
+              "name": "Fried Tilapia",
+              "prices": [
+                "Skewer only $11.99",
+                "Plate $16.99",
+                "Dinner plate $19.99"
+              ]
+            },
+            {
+              "name": "Grilled Basa",
+              "prices": [
+                "Skewer only $11.99",
+                "Plate $16.99",
+                "Dinner plate $21.99"
+              ]
+            }
+          ]
+        },
+        {
+          "section": "Additions",
+          "items": [
+            {
+              "name": "Kabuli / Zereshk / Narinj Topping",
+              "prices": [
+                "$3.49"
+              ]
+            },
+            {
+              "name": "BBQ Tomato",
+              "prices": [
+                "$1.99"
+              ]
+            },
+            {
+              "name": "Garlic Naan Upgrade",
+              "prices": [
+                "$1.49"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "menu": "Mixed Grills",
+      "sections": [
+        {
+          "section": "Mixed Grills",
+          "items": [
+            {
+              "name": "Mix Grill 1 (Beef Tikka + Beef Seekh)",
+              "prices": [
+                "Plate $19.99",
+                "Dinner plate $22.99"
+              ]
+            },
+            {
+              "name": "Mix Grill 2 (Chicken Tikka + Chicken Seekh)",
+              "prices": [
+                "Plate $19.99",
+                "Dinner plate $22.99"
+              ]
+            },
+            {
+              "name": "Mix Grill 3 (Beef Tikka + Chicken Tikka)",
+              "prices": [
+                "Plate $25.99",
+                "Dinner plate $28.99"
+              ]
+            },
+            {
+              "name": "Mix Grill 4 (Beef Tikka + Beef Seekh + Beef Chaplee)",
+              "prices": [
+                "Plate $26.99",
+                "Dinner plate $29.99"
+              ]
+            },
+            {
+              "name": "Mix Grill 5 (Lamb Tikka + Tandoori Tikka)",
+              "prices": [
+                "Plate $25.99",
+                "Dinner plate $28.99"
+              ]
+            },
+            {
+              "name": "Mix Grill 6 (Beef Tikka + Beef Seekh + Chicken Tikka)",
+              "prices": [
+                "Plate $27.99",
+                "Dinner plate $30.99"
+              ]
+            }
+          ]
+        },
+        {
+          "section": "Additions",
+          "items": [
+            {
+              "name": "Kabuli / Zereshk / Narinj Topping",
+              "prices": [
+                "$3.49"
+              ]
+            },
+            {
+              "name": "BBQ Tomato",
+              "prices": [
+                "$1.99"
+              ]
+            },
+            {
+              "name": "Garlic Naan Upgrade",
+              "prices": [
+                "$1.49"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "menu": "Chef Specialties",
+      "sections": [
+        {
+          "section": "Tandoori Half Chicken",
+          "items": []
+        },
+        {
+          "section": "Kabuli Palow",
+          "items": [
+            {
+              "name": "No Meat",
+              "prices": [
+                "1 person $7.99",
+                "5 persons $29.99"
+              ]
+            },
+            {
+              "name": "With Veal Shank",
+              "prices": [
+                "$17.99"
+              ]
+            }
+          ]
+        },
+        {
+          "section": "Rices",
+          "items": [
+            {
+              "name": "Palow Rice",
+              "prices": [
+                "1 person $5.49",
+                "5 persons $22.99"
+              ]
+            },
+            {
+              "name": "Narinj Palow",
+              "prices": [
+                "1 person $7.49",
+                "5 persons $32.99"
+              ]
+            },
+            {
+              "name": "Zereshk Chalow",
+              "prices": [
+                "1 person $6.99",
+                "5 persons $29.99"
+              ]
+            },
+            {
+              "name": "Chalow",
+              "prices": [
+                "1 person $4.99",
+                "5 persons $21.99"
+              ]
+            }
+          ]
+        },
+        {
+          "section": "Additions",
+          "items": [
+            {
+              "name": "Kabuli / Zereshk / Narinj Topping",
+              "prices": [
+                "$3.49"
+              ]
+            },
+            {
+              "name": "BBQ Tomato",
+              "prices": [
+                "$1.99"
+              ]
+            },
+            {
+              "name": "Garlic Naan Upgrade",
+              "prices": [
+                "$1.49"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "menu": "Signature Dishes",
+      "sections": [
+        {
+          "section": "Signature Dishes",
+          "items": [
+            {
+              "name": "Lamb Shank",
+              "description": "Slow-cooked lamb shank with kabuli rice or salad, plus naan.",
+              "prices": [
+                "$23.99"
+              ]
+            },
+            {
+              "name": "Chef's Special",
+              "description": "Tandoori tikka, chaplee kabob and kabuli palow, with salad and naan.",
+              "prices": [
+                "$26.99"
+              ]
+            },
+            {
+              "name": "Challow Kabob",
+              "description": "Zereshk palow, BBQ tomato & beef kabob, with salad & naan.",
+              "prices": [
+                "$22.99"
+              ]
+            },
+            {
+              "name": "Waziri Narinj Palow",
+              "description": "Tandoori chicken & beef kabob skewer with narinj palow, salad & naan.",
+              "prices": [
+                "$25.99"
+              ]
+            }
+          ]
+        },
+        {
+          "section": "Karahi",
+          "items": [
+            {
+              "name": "Kofta",
+              "prices": [
+                "1 pound $24.99",
+                "2 pounds $45.99"
+              ]
+            },
+            {
+              "name": "Chicken",
+              "prices": [
+                "1 pound $26.99",
+                "2 pounds $47.99"
+              ]
+            },
+            {
+              "name": "Lamb",
+              "prices": [
+                "1 pound $27.99",
+                "2 pounds $49.99"
+              ]
+            }
+          ]
+        },
+        {
+          "section": "Additions",
+          "items": [
+            {
+              "name": "BBQ Tomato",
+              "prices": [
+                "$1.99"
+              ]
+            },
+            {
+              "name": "Garlic Naan Upgrade",
+              "prices": [
+                "$1.49"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "menu": "Family Platters",
+      "sections": [
+        {
+          "section": "Family Platters",
+          "items": [
+            {
+              "name": "Family Feast",
+              "description": "Serves 10.",
+              "prices": [
+                "Dine-in $239.00",
+                "Take-out $219.00"
+              ]
+            },
+            {
+              "name": "Feast of Friends",
+              "description": "Serves 8.",
+              "prices": [
+                "$199.99"
+              ]
+            },
+            {
+              "name": "Spice Lovers",
+              "description": "Serves 4 to 5.",
+              "prices": [
+                "$124.99"
+              ]
+            },
+            {
+              "name": "BBQ Lovers",
+              "description": "Serves 4 to 5.",
+              "prices": [
+                "$124.99"
+              ]
+            },
+            {
+              "name": "Chicken Lovers",
+              "description": "Serves 4 to 5.",
+              "prices": [
+                "$119.99"
+              ]
+            }
+          ]
+        },
+        {
+          "section": "Couple's Combo",
+          "items": [
+            {
+              "name": "Combo 1",
+              "description": "Aushak, choice of tikka, sabzi palak, 2 chaplee, kabuli palow, chalow, salad, 2 naan.",
+              "prices": [
+                "$54.99"
+              ]
+            },
+            {
+              "name": "Combo 2",
+              "description": "Mantu, beef tikka, beef seekh, beef qorma, beef chaplee, kabuli palow, chalow, salad, 2 naan.",
+              "prices": [
+                "$54.99"
+              ]
+            },
+            {
+              "name": "Combo 3",
+              "description": "5 samosa, chicken tikka, chicken seekh, chicken qorma, chicken chaplee, kabuli palow, chalow, salad, 2 naan.",
+              "prices": [
+                "$54.99"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "menu": "Vegan Plates",
+      "sections": [
+        {
+          "section": "Vegan Plates",
+          "items": [
+            {
+              "name": "Sabzi Palak",
+              "prices": [
+                "Only with naan $13.99",
+                "Dinner plate $19.99"
+              ]
+            },
+            {
+              "name": "Mixed Veggies",
+              "prices": [
+                "Only with naan $13.99",
+                "Dinner plate $19.99"
+              ]
+            },
+            {
+              "name": "Afghan Daal",
+              "prices": [
+                "Only with naan $13.99",
+                "Dinner plate $19.99"
+              ]
+            },
+            {
+              "name": "Grilled Potato",
+              "prices": [
+                "Only with naan $13.99",
+                "Dinner plate $19.99"
+              ]
+            },
+            {
+              "name": "Qorma-e-Lubia",
+              "prices": [
+                "Only with naan $13.99",
+                "Dinner plate $19.99"
+              ]
+            },
+            {
+              "name": "Chana Dal",
+              "prices": [
+                "Only with naan $13.99",
+                "Dinner plate $20.99"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "menu": "Plates",
+      "sections": [
+        {
+          "section": "Qorma Plates",
+          "items": [
+            {
+              "name": "Chicken Qorma"
+            },
+            {
+              "name": "Veal Qorma"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "menu": "Wraps",
+      "sections": [
+        {
+          "section": "Wraps",
+          "items": [
+            {
+              "name": "Chicken Kabob"
+            },
+            {
+              "name": "Beef Kabob"
+            },
+            {
+              "name": "Lamb Kabob"
+            },
+            {
+              "name": "Tandoori Tikka"
+            },
+            {
+              "name": "Chicken Tikka"
+            },
+            {
+              "name": "Chaplee Kabob"
+            },
+            {
+              "name": "Veggie"
+            },
+            {
+              "name": "Afghan Burger",
+              "description": "Sausage, fries, egg, onions and parsley with house sauce in naan.",
+              "prices": [
+                "$12.99"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "menu": "Sides & Sauces",
+      "sections": [
+        {
+          "section": "Sides",
+          "items": [
+            {
+              "name": "Naan",
+              "prices": [
+                "$1.99"
+              ]
+            },
+            {
+              "name": "Garlic Naan",
+              "prices": [
+                "$3.49"
+              ]
+            },
+            {
+              "name": "Fries",
+              "prices": [
+                "$4.99"
+              ]
+            },
+            {
+              "name": "Soup of the Day",
+              "prices": [
+                "$7.49"
+              ]
+            }
+          ]
+        },
+        {
+          "section": "Sauces",
+          "items": [
+            {
+              "name": "Cilantro Chutney"
+            },
+            {
+              "name": "Tomato Chutney"
+            },
+            {
+              "name": "Garlic Sauce"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "menu": "Beverages",
+      "sections": [
+        {
+          "section": "Cold Beverages",
+          "items": [
+            {
+              "name": "Dogh",
+              "description": "Yogurt drink",
+              "prices": [
+                "$6.99"
+              ]
+            },
+            {
+              "name": "Mango Smoothie",
+              "prices": [
+                "$6.99"
+              ]
+            },
+            {
+              "name": "Milkshake",
+              "prices": [
+                "$6.99"
+              ]
+            },
+            {
+              "name": "Limo Nana",
+              "prices": [
+                "$6.99"
+              ]
+            },
+            {
+              "name": "Pina Colada",
+              "prices": [
+                "$6.99"
+              ]
+            },
+            {
+              "name": "Strawberry Freeze",
+              "prices": [
+                "$6.99"
+              ]
+            },
+            {
+              "name": "Coke Brand Soft Drinks",
+              "prices": [
+                "$2.99"
+              ]
+            },
+            {
+              "name": "Barbican",
+              "prices": [
+                "$4.99"
+              ]
+            },
+            {
+              "name": "Water Bottle",
+              "prices": [
+                "$1.49"
+              ]
+            },
+            {
+              "name": "Juice",
+              "prices": [
+                "$3.99"
+              ]
+            }
+          ]
+        },
+        {
+          "section": "Hot Beverages",
+          "items": [
+            {
+              "name": "Tea",
+              "prices": [
+                "$1.99"
+              ]
+            },
+            {
+              "name": "Tea Pot",
+              "prices": [
+                "2 people $3.99",
+                "4 people $6.99"
+              ]
+            },
+            {
+              "name": "Coffee",
+              "description": "With milk",
+              "prices": [
+                "$3.99"
+              ]
+            },
+            {
+              "name": "Masala Chai",
+              "prices": [
+                "$2.99"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "menu": "Desserts & Kid's Menu",
+      "sections": [
+        {
+          "section": "Desserts",
+          "items": [
+            {
+              "name": "Firnee Pudding",
+              "prices": [
+                "$5.99"
+              ]
+            },
+            {
+              "name": "Baklava",
+              "prices": [
+                "$5.99"
+              ]
+            },
+            {
+              "name": "Sheer Yakh",
+              "prices": [
+                "$9.99"
+              ]
+            },
+            {
+              "name": "Milk Cake",
+              "prices": [
+                "$9.99"
+              ]
+            }
+          ]
+        },
+        {
+          "section": "Kids Menu",
+          "items": [
+            {
+              "name": "Chicken Tenders & Fries",
+              "prices": [
+                "$11.99"
+              ]
+            },
+            {
+              "name": "Cheese Pizza",
+              "prices": [
+                "$11.99"
+              ]
+            },
+            {
+              "name": "Chicken Quesadilla",
+              "prices": [
+                "$11.99"
+              ]
+            },
+            {
+              "name": "Chicken & Rice",
+              "description": "Palow rice with 5 pieces of chicken tikka.",
+              "prices": [
+                "$11.99"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
