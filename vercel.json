@@ -8,6 +8,24 @@
     "api/chat.js": {
       "includeFiles": "{data,prompts}/**",
       "maxDuration": 60
+    },
+    "api/menu.js": {
+      "includeFiles": "data/**"
     }
-  }
+  },
+  "headers": [
+    {
+      "source": "/admin.html",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        }
+      ]
+    }
+  ]
 }

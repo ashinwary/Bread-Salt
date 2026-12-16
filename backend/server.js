@@ -1,5 +1,5 @@
 // Bread & Salt backend (local): serves the static frontend, loads environment variables,
-// and answers chat messages through the shared chat logic in chat.js.
+// answers chat messages through the shared chat logic in chat.js, and serves the API routes in routes/.
 const path = require('path');
 
 // Load .env from the repository root (one level up from backend/).
@@ -19,6 +19,11 @@ app.post('/api/chat', async (req, res) => {
   const result = await handleChat(req.body);
   res.status(result.status).json(result.body);
 });
+
+// Same handlers as the Vercel functions in api/.
+for (const name of ['menu', 'reservations', 'enquiries', 'contact', 'orders', 'admin', 'health']) {
+  app.all(`/api/${name}`, require(`./routes/${name}`));
+}
 
 // Return JSON (not an HTML error page) for malformed request bodies.
 app.use((err, req, res, next) => {

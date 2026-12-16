@@ -1,8 +1,12 @@
 {
   "name": "bread-salt",
   "private": true,
-  "description": "Root dependencies for the Vercel /api/chat function (the Express server keeps its own in backend/)",
+  "description": "Root dependencies for the Vercel functions in api/ (the Express server keeps its own in backend/)",
   "dependencies": {
-    "@anthropic-ai/sdk": "^1.21.0"
+    "@anthropic-ai/sdk": "^1.21.0",
+    "pg": "^8.23.1"
+  },
+  "scripts": {
+    "db:setup": "node backend/db/setup.js"
   }
 }

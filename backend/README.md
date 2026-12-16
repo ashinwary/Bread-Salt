@@ -1,2 +1,49 @@
 # Backend
-Placeholder for backend code (API, database access, chatbot/agent endpoints).
+
+API and database for the Bread & Salt site. The same route handlers run in two places:
+
+- **Vercel** (production): each file in `/api` is a serverless function that loads a handler from `backend/routes/`.
+- **Local**: `backend/server.js` (Express) serves `frontend/` and mounts the same handlers.
+
+The database is Postgres (Neon in production). Tables are in `db/schema.sql`; `db/setup.js` creates them and seeds the menu and restaurant info from `data/`.
+
+## Environment variables
+
+See `.env.example` at the repo root. Never commit real values.
+
+| Name | Used for |
+| --- | --- |
+| `DATABASE_URL` | Postgres connection string (Neon pooled URL). Without it, `/api/menu` serves `data/` files and form endpoints answer 503. |
+| `ADMIN_TOKEN` | Password for `/admin.html` and `/api/admin`. At least 24 characters, or admin stays locked. |
+| `IP_HASH_SALT` | Salt for hashing visitor IPs in spam limits (raw IPs are never stored). |
+| `ANTHROPIC_API_KEY` | Chatbot (`/api/chat`). |
+
+## Run locally
+
+```sh
+cp .env.example .env            # fill in DATABASE_URL and ADMIN_TOKEN
+cd backend && npm install
+npm run db:setup                # create tables and seed the menu (safe to re-run)
+npm start                       # http://localhost:3000, admin at /admin.html
+```
+
+Re-run `npm run db:setup` whenever `data/menu.json` or `data/restaurant.json` changes. Items removed from the JSON are hidden, not deleted, so past orders keep their history.
+
+## API
+
+All request bodies are JSON (`Content-Type: application/json`). Validation errors return `400` with `{ error, fields }`. Form endpoints accept 5 submissions per visitor per hour (orders: 10), then answer `429`. A hidden `website` field acts as a bot trap.
+
+| Method & path | What it does |
+| --- | --- |
+| `GET /api/health` | `{ ok, database }` |
+| `GET /api/menu` | Restaurant info and menus → sections → items → prices (`{ id, label, orderable }`). |
+| `POST /api/reservations` | `{ name, phone, email?, partySize, date: "YYYY-MM-DD", time: "HH:MM", notes? }` |
+| `POST /api/enquiries` | Catering / private events: `{ type: "catering" \| "private_event", name, phone? , email?, eventDate?, guests?, details }` (phone or email required) |
+| `POST /api/contact` | `{ name, phone?, email?, message }` (phone or email required) |
+| `POST /api/orders` | Pickup order, paid at the restaurant: `{ name, phone, email?, pickupTime?: "HH:MM" (today), notes?, items: [{ priceId, quantity, notes? }] }`. Returns `id`, `lookupToken`, items and a pre-tax `subtotal`. |
+| `GET /api/orders?id=&token=` | Order status for the customer. |
+| `GET /api/admin?resource=orders\|reservations\|enquiries\|contact\|chat[&status=][&limit=]` | Staff list (Bearer `ADMIN_TOKEN`). `&id=` with `orders` returns one order with items. |
+| `PATCH /api/admin` | `{ resource, id, status }` updates a record's status. |
+| `POST /api/chat` | Chatbot; each exchange is saved to `chat_logs` when a database is configured. |
+
+No payments are taken online. Prices are stored exactly as listed in `menu.json`; the dollar figure in each label is read only to show an order subtotal.

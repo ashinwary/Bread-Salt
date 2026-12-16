@@ -1,6 +1,6 @@
 # Bread & Salt
 
-Web app for Bread & Salt Afghan Cuisine (Mississauga, ON). Structure only; no website or application logic yet.
+Web app for Bread & Salt Afghan Cuisine (Mississauga, ON). Static site in `frontend/`, API and Postgres database in `backend/` (see `backend/README.md`), Vercel functions in `api/`.
 
 ```
 bread-and-salt/
@@ -8,8 +8,10 @@ bread-and-salt/
 │   ├── index.html
 │   ├── styles.css
 │   ├── app.js
+│   ├── admin.html       # staff admin page (orders, reservations, enquiries, messages, chat log)
 │   └── assets/          # logo.png goes here (see LOGO_SOURCE.md)
-├── backend/             # API, database, chatbot/agent endpoints (later)
+├── api/                 # Vercel serverless functions (thin wrappers over backend/routes)
+├── backend/             # API routes, Postgres schema and seed, chatbot
 ├── data/
 │   ├── restaurant.json  # name, address, phone, email, hours
 │   └── menu.json        # 14 menus, 129 items, prices in CAD

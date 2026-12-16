@@ -1,0 +1,97 @@
+// Small request/response helpers that work with both Express and Vercel's Node functions.
+const crypto = require('crypto');
+const { isDatabaseConfigured, query } = require('./db');
+
+function sendJson(res, status, body) {
+  res.status(status).json(body);
+}
+
+// Returns false (and answers 405) when the method isn't one of `allowed`.
+function allowMethods(req, res, allowed) {
+  if (allowed.includes(req.method)) return true;
+  res.setHeader('Allow', allowed.join(', '));
+  sendJson(res, 405, { error: 'Method not allowed.' });
+  return false;
+}
+
+// Returns the parsed JSON body, or null after answering 400/415.
+// Vercel's req.body getter throws on invalid JSON; Express has already parsed it.
+function readJsonBody(req, res) {
+  const contentType = String(req.headers['content-type'] || '');
+  if (!contentType.includes('application/json')) {
+    sendJson(res, 415, { error: 'Content-Type must be application/json.' });
+    return null;
+  }
+  let body;
+  try {
+    body = req.body;
+    if (typeof body === 'string') body = JSON.parse(body);
+  } catch {
+    sendJson(res, 400, { error: 'Request body must be valid JSON.' });
+    return null;
+  }
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    sendJson(res, 400, { error: 'Request body must be a JSON object.' });
+    return null;
+  }
+  return body;
+}
+
+// Returns false (and answers 503) when no database is configured yet.
+function requireDatabase(res) {
+  if (isDatabaseConfigured()) return true;
+  sendJson(res, 503, { error: 'This service is not available yet. Please call the restaurant.' });
+  return false;
+}
+
+function clientIpHash(req) {
+  const forwarded = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim();
+  const ip = forwarded || (req.socket && req.socket.remoteAddress) || 'unknown';
+  const salt = process.env.IP_HASH_SALT || 'bread-salt';
+  return crypto.createHash('sha256').update(`${salt}:${ip}`).digest('hex');
+}
+
+const RATE_LIMIT_WINDOW_MINUTES = 60;
+
+// Returns false (and answers 429) once a visitor has made `max` submissions of `action` within the window.
+async function checkRateLimit(req, res, action, max) {
+  const ipHash = clientIpHash(req);
+  const [{ count }] = await query(
+    `SELECT count(*)::int AS count FROM rate_limits
+     WHERE ip_hash = $1 AND action = $2 AND created_at > now() - make_interval(mins => $3)`,
+    [ipHash, action, RATE_LIMIT_WINDOW_MINUTES],
+  );
+  if (count >= max) {
+    sendJson(res, 429, { error: 'Too many requests. Please try again later or call the restaurant.' });
+    return false;
+  }
+  await query('INSERT INTO rate_limits (ip_hash, action) VALUES ($1, $2)', [ipHash, action]);
+  // Keep the table small: drop entries older than a day.
+  await query("DELETE FROM rate_limits WHERE created_at < now() - interval '1 day'");
+  return true;
+}
+
+// Compares hashes so the check takes the same time whatever the input.
+function isAdminRequest(req) {
+  const expected = process.env.ADMIN_TOKEN || '';
+  if (expected.length < 24) return false; // refuse to run admin with a missing or weak token
+  const header = String(req.headers.authorization || '');
+  const given = header.startsWith('Bearer ') ? header.slice(7) : '';
+  const a = crypto.createHash('sha256').update(given).digest();
+  const b = crypto.createHash('sha256').update(expected).digest();
+  return crypto.timingSafeEqual(a, b);
+}
+
+// Wraps a handler so unexpected errors become a JSON 500 without leaking details.
+function withErrors(handler) {
+  return async (req, res) => {
+    try {
+      await handler(req, res);
+    } catch (error) {
+      console.error(`API error on ${req.method} ${req.url}:`, error.message);
+      if (!res.headersSent) sendJson(res, 500, { error: 'Something went wrong. Please try again.' });
+    }
+  };
+}
+
+module.exports = { sendJson, allowMethods, readJsonBody, requireDatabase, checkRateLimit, isAdminRequest, withErrors };

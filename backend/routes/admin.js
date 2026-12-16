@@ -1,0 +1,97 @@
+// /api/admin: staff-only access, protected by the ADMIN_TOKEN environment variable (sent as a Bearer token).
+// GET   ?resource=reservations|enquiries|contact|orders|chat[&status=..][&limit=..]  lists records, newest first
+// GET   ?resource=orders&id=..                                                    one order with its items
+// PATCH { resource, id, status }                                                  updates a record's status
+const { query } = require('../db');
+const { sendJson, allowMethods, readJsonBody, requireDatabase, isAdminRequest, withErrors } = require('../http');
+const v = require('../validate');
+
+// Fixed table and column names: request values never become part of the SQL text.
+const RESOURCES = {
+  reservations: {
+    table: 'reservations',
+    columns: 'id, name, phone, email, party_size, date::text AS date, to_char(time, \'HH24:MI\') AS time, notes, status, created_at',
+    orderBy: 'date DESC, time DESC',
+    statuses: ['pending', 'confirmed', 'declined', 'cancelled', 'completed'],
+  },
+  enquiries: {
+    table: 'enquiries',
+    columns: 'id, type, name, phone, email, event_date::text AS event_date, guests, details, status, created_at',
+    orderBy: 'created_at DESC',
+    statuses: ['new', 'contacted', 'booked', 'closed'],
+  },
+  contact: {
+    table: 'contact_messages',
+    columns: 'id, name, phone, email, message, status, created_at',
+    orderBy: 'created_at DESC',
+    statuses: ['new', 'replied', 'closed'],
+  },
+  orders: {
+    table: 'orders',
+    columns: 'id, name, phone, email, pickup_time, notes, subtotal_cents, status, created_at',
+    orderBy: 'created_at DESC',
+    statuses: ['received', 'confirmed', 'preparing', 'ready', 'completed', 'cancelled'],
+  },
+  chat: {
+    table: 'chat_logs',
+    columns: 'id, user_message, reply, fallback, created_at',
+    orderBy: 'created_at DESC',
+    statuses: null,
+  },
+};
+
+async function listRecords(req, res, resource) {
+  const config = RESOURCES[resource];
+  const limit = v.integer(req.query.limit, { min: 1, max: 500 });
+  const status = config.statuses ? v.oneOf(req.query.status, config.statuses, { required: false }) : { value: null };
+  if (limit.error || status.error) return sendJson(res, 400, { error: limit.error ? `limit ${limit.error}` : `status ${status.error}` });
+
+  const where = status.value ? 'WHERE status = $2' : '';
+  const params = status.value ? [limit.value || 100, status.value] : [limit.value || 100];
+  const rows = await query(`SELECT ${config.columns} FROM ${config.table} ${where} ORDER BY ${config.orderBy} LIMIT $1`, params);
+  sendJson(res, 200, { resource, statuses: config.statuses, records: rows });
+}
+
+async function getOrder(res, rawId) {
+  const id = v.integer(rawId, { required: true, min: 1, max: Number.MAX_SAFE_INTEGER });
+  if (id.error) return sendJson(res, 400, { error: `id ${id.error}` });
+  const [order] = await query(`SELECT ${RESOURCES.orders.columns} FROM orders WHERE id = $1`, [id.value]);
+  if (!order) return sendJson(res, 404, { error: 'Order not found.' });
+  order.items = await query(
+    'SELECT item_name, price_label, amount_cents, quantity, notes FROM order_items WHERE order_id = $1 ORDER BY id',
+    [id.value],
+  );
+  sendJson(res, 200, { record: order });
+}
+
+async function updateStatus(req, res) {
+  const body = readJsonBody(req, res);
+  if (!body) return;
+  const config = RESOURCES[body.resource];
+  if (!config || !config.statuses) return sendJson(res, 400, { error: 'resource must be one with a status.' });
+  const id = v.integer(body.id, { required: true, min: 1, max: Number.MAX_SAFE_INTEGER });
+  const status = v.oneOf(body.status, config.statuses);
+  if (id.error || status.error) return sendJson(res, 400, { error: id.error ? `id ${id.error}` : `status ${status.error}` });
+
+  const rows = await query(
+    `UPDATE ${config.table} SET status = $1, updated_at = now() WHERE id = $2 RETURNING id, status`,
+    [status.value, id.value],
+  );
+  if (rows.length === 0) return sendJson(res, 404, { error: 'Record not found.' });
+  sendJson(res, 200, { record: rows[0] });
+}
+
+module.exports = withErrors(async (req, res) => {
+  if (!allowMethods(req, res, ['GET', 'PATCH'])) return;
+  res.setHeader('Cache-Control', 'no-store');
+  if (!isAdminRequest(req)) return sendJson(res, 401, { error: 'Not authorized.' });
+  if (!requireDatabase(res)) return;
+
+  if (req.method === 'PATCH') return updateStatus(req, res);
+  const resource = req.query.resource;
+  if (!Object.prototype.hasOwnProperty.call(RESOURCES, resource)) {
+    return sendJson(res, 400, { error: `resource must be one of: ${Object.keys(RESOURCES).join(', ')}` });
+  }
+  if (resource === 'orders' && req.query.id) return getOrder(res, req.query.id);
+  return listRecords(req, res, resource);
+});
