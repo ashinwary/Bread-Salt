@@ -2,9 +2,11 @@
 // GET   ?resource=reservations|enquiries|contact|orders|chat[&status=..][&limit=..]  lists records, newest first
 // GET   ?resource=orders&id=..                                                    one order with its items
 // PATCH { resource, id, status }                                                  updates a record's status
+// POST  { action: "setup" }                                                      creates tables and re-seeds the menu from data/
 const { query } = require('../db');
 const { sendJson, allowMethods, readJsonBody, requireDatabase, isAdminRequest, withErrors } = require('../http');
 const v = require('../validate');
+const { setupDatabase } = require('../db/setup');
 
 // Fixed table and column names: request values never become part of the SQL text.
 const RESOURCES = {
@@ -81,13 +83,22 @@ async function updateStatus(req, res) {
   sendJson(res, 200, { record: rows[0] });
 }
 
+async function runSetup(req, res) {
+  const body = readJsonBody(req, res);
+  if (!body) return;
+  if (body.action !== 'setup') return sendJson(res, 400, { error: 'action must be "setup".' });
+  const counts = await setupDatabase();
+  sendJson(res, 200, { ok: true, ...counts });
+}
+
 module.exports = withErrors(async (req, res) => {
-  if (!allowMethods(req, res, ['GET', 'PATCH'])) return;
+  if (!allowMethods(req, res, ['GET', 'PATCH', 'POST'])) return;
   res.setHeader('Cache-Control', 'no-store');
   if (!isAdminRequest(req)) return sendJson(res, 401, { error: 'Not authorized.' });
   if (!requireDatabase(res)) return;
 
   if (req.method === 'PATCH') return updateStatus(req, res);
+  if (req.method === 'POST') return runSetup(req, res);
   const resource = req.query.resource;
   if (!Object.prototype.hasOwnProperty.call(RESOURCES, resource)) {
     return sendJson(res, 400, { error: `resource must be one of: ${Object.keys(RESOURCES).join(', ')}` });

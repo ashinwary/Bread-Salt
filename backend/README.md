@@ -44,6 +44,7 @@ All request bodies are JSON (`Content-Type: application/json`). Validation error
 | `GET /api/orders?id=&token=` | Order status for the customer. |
 | `GET /api/admin?resource=orders\|reservations\|enquiries\|contact\|chat[&status=][&limit=]` | Staff list (Bearer `ADMIN_TOKEN`). `&id=` with `orders` returns one order with items. |
 | `PATCH /api/admin` | `{ resource, id, status }` updates a record's status. |
+| `POST /api/admin` | `{ action: "setup" }` creates tables and re-seeds from `data/` (same as `npm run db:setup`; also a button on the admin page). |
 | `POST /api/chat` | Chatbot; each exchange is saved to `chat_logs` when a database is configured. |
 
 No payments are taken online. Prices are stored exactly as listed in `menu.json`; the dollar figure in each label is read only to show an order subtotal.

@@ -1,5 +1,5 @@
 // Creates the tables and seeds the menu and restaurant info from data/.
-// Run with: npm run db:setup (from backend/) or node backend/db/setup.js. Safe to re-run.
+// Run with: npm run db:setup, or the "Set up database" button on /admin.html. Safe to re-run.
 const fs = require('fs');
 const path = require('path');
 
@@ -85,7 +85,8 @@ async function seedPrices(client, itemId, labels) {
   }
 }
 
-async function main() {
+// Applies the schema and seeds data; returns counts. Used by the CLI below and by POST /api/admin.
+async function setupDatabase() {
   const schema = fs.readFileSync(path.join(__dirname, 'schema.sql'), 'utf8');
   const restaurant = readJson('data/restaurant.json');
   const menuData = readJson('data/menu.json');
@@ -99,7 +100,12 @@ async function main() {
     );
     return seedMenu(client, menuData);
   });
-  console.log(`Database ready: schema applied, ${menuData.menus.length} menus and ${itemCount} items seeded.`);
+  return { menus: menuData.menus.length, items: itemCount };
+}
+
+async function main() {
+  const { menus, items } = await setupDatabase();
+  console.log(`Database ready: schema applied, ${menus} menus and ${items} items seeded.`);
 }
 
 if (require.main === module) {
@@ -111,4 +117,4 @@ if (require.main === module) {
     .finally(closePool);
 }
 
-module.exports = { amountCentsFromLabel };
+module.exports = { setupDatabase, amountCentsFromLabel };

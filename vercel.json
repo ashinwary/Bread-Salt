@@ -11,6 +11,10 @@
     },
     "api/menu.js": {
       "includeFiles": "data/**"
+    },
+    "api/admin.js": {
+      "includeFiles": "{data/**,backend/db/schema.sql}",
+      "maxDuration": 60
     }
   },
   "headers": [

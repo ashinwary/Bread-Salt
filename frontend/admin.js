@@ -20,6 +20,7 @@
   const statusFilter = document.getElementById("status-filter");
   const statusFilterLabel = document.getElementById("status-filter-label");
   const refreshBtn = document.getElementById("refresh");
+  const setupBtn = document.getElementById("setup-db");
   const statusMsg = document.getElementById("status-msg");
   const table = document.getElementById("records");
 
@@ -156,6 +157,24 @@
     }
   }
 
+  // Creates any missing tables and reloads the menu from data/menu.json. Safe to repeat.
+  async function setupDatabase() {
+    setupBtn.disabled = true;
+    statusMsg.textContent = "Setting up the database…";
+    try {
+      const data = await api("/api/admin", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "setup" }),
+      });
+      statusMsg.textContent = `Database ready: ${data.menus} menus, ${data.items} items.`;
+    } catch (error) {
+      statusMsg.textContent = error.message;
+    } finally {
+      setupBtn.disabled = false;
+    }
+  }
+
   loginForm.addEventListener("submit", (event) => {
     event.preventDefault();
     sessionStorage.setItem(TOKEN_KEY, tokenInput.value);
@@ -164,6 +183,7 @@
   });
   signOut.addEventListener("click", () => showLogin());
   refreshBtn.addEventListener("click", load);
+  setupBtn.addEventListener("click", setupDatabase);
   statusFilter.addEventListener("change", load);
   tabs.forEach((tab) =>
     tab.addEventListener("click", () => {
