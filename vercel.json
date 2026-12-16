@@ -1,0 +1,13 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "npm install --prefix backend",
+  "buildCommand": "",
+  "outputDirectory": "frontend",
+  "functions": {
+    "api/chat.js": {
+      "includeFiles": "{data,prompts}/**",
+      "maxDuration": 60
+    }
+  }
+}
