@@ -5,7 +5,7 @@ API and database for the Bread & Salt site. The same route handlers run in two p
 - **Vercel** (production): each file in `/api` is a serverless function that loads a handler from `backend/routes/`.
 - **Local**: `backend/server.js` (Express) serves `frontend/` and mounts the same handlers.
 
-The database is Postgres (Neon in production). Tables are in `db/schema.sql`; `db/setup.js` creates them and seeds the menu and restaurant info from `data/`.
+The database is any hosted Postgres: Supabase (Transaction pooler URL, port 6543) or Neon (pooled URL). Tables are in `db/schema.sql`; `db/setup.js` creates them and seeds the menu and restaurant info from `data/`.
 
 ## Environment variables
 
@@ -13,7 +13,7 @@ See `.env.example` at the repo root. Never commit real values.
 
 | Name | Used for |
 | --- | --- |
-| `DATABASE_URL` | Postgres connection string (Neon pooled URL). Without it, `/api/menu` serves `data/` files and form endpoints answer 503. |
+| `DATABASE_URL` | Postgres connection string (Supabase Transaction pooler or Neon pooled URL; `POSTGRES_URL` from Vercel's Supabase integration also works). Without it, `/api/menu` serves `data/` files and form endpoints answer 503. |
 | `ADMIN_TOKEN` | Password for `/admin.html` and `/api/admin`. At least 24 characters, or admin stays locked. |
 | `IP_HASH_SALT` | Salt for hashing visitor IPs in spam limits (raw IPs are never stored). |
 | `ANTHROPIC_API_KEY` | Chatbot (`/api/chat`). |
