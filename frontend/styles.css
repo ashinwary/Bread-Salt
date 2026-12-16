@@ -31,6 +31,7 @@ body {
 img { max-width: 100%; display: block; }
 a { color: var(--pomegranate); }
 a:hover { color: var(--saffron-dark); }
+a[href^="tel:"] { white-space: nowrap; }
 h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 500; line-height: 1.12; letter-spacing: -0.01em; margin: 0 0 0.5em; }
 h2 { font-size: clamp(1.8rem, 4vw, 2.6rem); }
 p { margin: 0 0 1em; }
@@ -209,13 +210,37 @@ p { margin: 0 0 1em; }
 .gallery .section-head p:last-child { color: #c9d1e6; }
 .gallery-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.75rem; }
 .gallery-item { position: relative; margin: 0; overflow: hidden; border-radius: 10px; aspect-ratio: 1; background: #0e1a38; }
-.gallery-item:nth-child(1), .gallery-item:nth-child(6) { grid-column: span 2; grid-row: span 2; }
+/* One large tile; with 13 photos the rest fill the grid with no gaps. */
+.gallery-item:nth-child(1) { grid-column: span 2; grid-row: span 2; }
 .gallery-item img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s ease; }
 .gallery-item:hover img { transform: scale(1.06); }
 .gallery-item figcaption {
   position: absolute; left: 0; right: 0; bottom: 0; padding: 1.5rem 0.9rem 0.7rem;
   font-weight: 600; font-size: 0.95rem;
   background: linear-gradient(transparent, rgba(10,18,40,0.85));
+}
+
+/* Instagram reels under the gallery: a poster image until tapped, then Instagram's player */
+.reels-title { text-align: center; color: var(--white); margin: 3rem 0 1.25rem; font-size: clamp(1.4rem, 3vw, 1.8rem); }
+.reels { display: grid; grid-template-columns: repeat(2, minmax(0, 300px)); justify-content: center; gap: 1.25rem; }
+.reel { margin: 0; }
+.reel figcaption { margin-top: 0.6rem; text-align: center; font-weight: 600; color: #dfe4f0; }
+.reel-link { position: relative; display: block; border-radius: 10px; overflow: hidden; aspect-ratio: 4 / 5; background: #0e1a38; }
+.reel-link img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.reel-link:focus-visible { outline: 3px solid #f0cd7a; outline-offset: 3px; }
+.reel-play {
+  position: absolute; top: 50%; left: 50%; width: 68px; height: 68px; margin: -34px 0 0 -34px;
+  border-radius: 50%; background: rgba(10,18,40,0.7); border: 2px solid rgba(255,255,255,0.85);
+}
+.reel-play::after {
+  content: ""; position: absolute; top: 50%; left: 54%; transform: translate(-50%, -50%);
+  border-style: solid; border-width: 13px 0 13px 21px; border-color: transparent transparent transparent #fff;
+}
+.reel-link:hover .reel-play { background: var(--pomegranate); }
+.reel-frame { display: block; width: 100%; border: 0; border-radius: 10px; background: #fff; }
+@media (max-width: 560px) {
+  .reels { gap: 0.5rem; }
+  .reel-play { width: 52px; height: 52px; margin: -26px 0 0 -26px; }
 }
 
 /* Scroll reveal: only hidden when JS is running and motion is allowed */
@@ -252,12 +277,14 @@ address { font-style: normal; font-size: 1.1rem; margin-bottom: 0.4rem; }
 .footer-grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 2rem; }
 .footer-brand { font-family: var(--font-display); font-size: 1.6rem; font-weight: 700; color: var(--white); margin-bottom: 0.4rem; }
 .site-footer ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.45rem; }
+/* Taller tap targets for footer links on touch screens. */
+@media (pointer: coarse) { .site-footer ul { gap: 0; } .site-footer ul a { display: inline-block; padding: 0.6rem 0; } }
 .copyright { border-top: 1px solid rgba(255,255,255,0.12); margin-top: 2.5rem; padding-top: 1.25rem; font-size: 0.85rem; color: #aab3cb; }
 
 /* Responsive */
 @media (max-width: 1000px) {
   .gallery-grid { grid-template-columns: repeat(2, 1fr); }
-  .gallery-item:nth-child(1), .gallery-item:nth-child(6) { grid-column: span 2; grid-row: auto; aspect-ratio: 2 / 1; }
+  .gallery-item:nth-child(1) { grid-column: span 2; grid-row: auto; aspect-ratio: 2 / 1; }
 }
 
 /* Collapse the nav into the menu button below 960px so links never wrap */

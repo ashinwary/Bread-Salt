@@ -4,7 +4,10 @@
 // PATCH { resource, id, status }                                                  updates a record's status
 // POST  { action: "setup" }                                                      creates tables and re-seeds the menu from data/
 const { query } = require('../db');
-const { sendJson, allowMethods, readJsonBody, requireDatabase, isAdminConfigured, isAdminRequest, withErrors } = require('../http');
+const {
+  sendJson, allowMethods, readJsonBody, requireDatabase, sendTooManyRequests,
+  isAdminConfigured, isAdminRequest, isAdminLockedOut, recordFailedAdminLogin, withErrors,
+} = require('../http');
 const v = require('../validate');
 const { setupDatabase } = require('../db/setup');
 
@@ -97,8 +100,13 @@ module.exports = withErrors(async (req, res) => {
   if (!isAdminConfigured()) {
     return sendJson(res, 503, { error: 'Admin is locked: ADMIN_TOKEN is missing in this deployment or shorter than 24 characters.' });
   }
-  if (!isAdminRequest(req)) return sendJson(res, 401, { error: 'Not authorized.' });
   if (!requireDatabase(res)) return;
+  // Slows down token guessing: a visitor with too many wrong tokens is locked out for an hour.
+  if (await isAdminLockedOut(req)) return sendTooManyRequests(res);
+  if (!isAdminRequest(req)) {
+    await recordFailedAdminLogin(req);
+    return sendJson(res, 401, { error: 'Not authorized.' });
+  }
 
   try {
     await routeAdminRequest(req, res);

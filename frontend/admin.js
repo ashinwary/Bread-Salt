@@ -36,7 +36,7 @@
       showLogin("That password was not accepted.");
       throw new Error("Not authorized");
     }
-    if (res.status === 503 && /Admin is locked/.test(data.error || "")) {
+    if (res.status === 429 || (res.status === 503 && /Admin is locked/.test(data.error || ""))) {
       showLogin(data.error);
       throw new Error(data.error);
     }
