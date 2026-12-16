@@ -3,6 +3,7 @@
 const fs = require('fs');
 const path = require('path');
 const Anthropic = require('@anthropic-ai/sdk');
+const { logChatExchange } = require('./chatLog');
 
 const ROOT_DIR = path.join(__dirname, '..');
 
@@ -108,13 +109,14 @@ async function handleChat(requestBody) {
 
   const messages = [...sanitizeHistory(conversationHistory), { role: 'user', content: message }];
 
+  let reply = null;
   try {
-    const reply = await askClaude(messages);
-    return { status: 200, body: { reply: reply || FALLBACK_REPLY, fallback: !reply } };
+    reply = await askClaude(messages);
   } catch (error) {
     logClaudeError(error);
-    return { status: 200, body: { reply: FALLBACK_REPLY, fallback: true } };
   }
+  await logChatExchange(message, reply || FALLBACK_REPLY, !reply);
+  return { status: 200, body: { reply: reply || FALLBACK_REPLY, fallback: !reply } };
 }
 
 module.exports = { handleChat };
