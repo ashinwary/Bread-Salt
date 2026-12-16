@@ -5,6 +5,7 @@ const path = require('path');
 const Anthropic = require('@anthropic-ai/sdk');
 const { logChatExchange } = require('./chatLog');
 const { answerFromData } = require('./faqBot');
+const { loadPromotionsFile, availablePromotions } = require('./promotions');
 
 const ROOT_DIR = path.join(__dirname, '..');
 
@@ -27,6 +28,16 @@ function buildSystemPrompt() {
 }
 
 const SYSTEM_PROMPT = buildSystemPrompt();
+const PROMOTIONS = loadPromotionsFile();
+
+// Built per request, because eligibility depends on the date and time. Claude only ever
+// sees promotions that are active and eligible now, so it can't offer an inactive one.
+function buildPromotionsBlock(now = new Date()) {
+  const live = availablePromotions(PROMOTIONS.promotions, now, PROMOTIONS.timeZone);
+  const localTime = now.toLocaleString('en-CA', { timeZone: PROMOTIONS.timeZone, dateStyle: 'full', timeStyle: 'short' });
+  const list = live.length ? JSON.stringify(live, null, 2) : 'None. There are no promotions available right now.';
+  return `Current date and time at the restaurant: ${localTime}\n<current_promotions>\n${list}\n</current_promotions>`;
+}
 
 // Created on first use so a missing key fails per request (with the built-in answer), not at startup.
 let anthropic = null;
@@ -64,11 +75,14 @@ async function askClaude(messages) {
     model: CLAUDE_MODEL,
     max_tokens: 16000,
     output_config: { effort: 'low' }, // quick, conversational replies
-    cache_control: { type: 'ephemeral' }, // caches the large system prompt between requests
     // If Claude declines for safety reasons, the API retries on a fallback model automatically.
     betas: ['server-side-fallback-2026-07-01'],
     fallbacks: 'default',
-    system: SYSTEM_PROMPT,
+    system: [
+      // The large, unchanging prompt is cached between requests; the promotions block after it is not.
+      { type: 'text', text: SYSTEM_PROMPT, cache_control: { type: 'ephemeral' } },
+      { type: 'text', text: buildPromotionsBlock() },
+    ],
     messages,
   });
 
@@ -146,4 +160,4 @@ async function handleChat(requestBody) {
   return { status: 200, body: { reply: builtInReply, fallback: true } };
 }
 
-module.exports = { handleChat, CHAT_RATE_LIMIT_PER_HOUR };
+module.exports = { handleChat, buildPromotionsBlock, CHAT_RATE_LIMIT_PER_HOUR };
