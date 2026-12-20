@@ -93,3 +93,12 @@ test('built-in answers: halal is confirmed, allergies are never called safe', ()
   assert.match(allergy, /confirm with the restaurant before ordering/);
   assert.doesNotMatch(allergy, /\bsafe\b|free of/);
 });
+
+test('built-in answers: a Dari, Pashto or Urdu message always gets the allergy notice and phone number', () => {
+  for (const message of ['آیا گوشت شما حلال است؟ من به بادام هم حساسیت دارم', 'زه حساسیت لرم', 'مجھے بادام سے الرجی ہے']) {
+    const reply = answerFromData(message);
+    assert.match(reply, /confirm with the restaurant before ordering/);
+    assert.match(reply, /905-277-2521/);
+  }
+  assert.match(answerFromData('آیا گوشت شما حلال است؟'), /All meat is halal/);
+});
