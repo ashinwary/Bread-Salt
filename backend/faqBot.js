@@ -18,7 +18,7 @@ const MAX_ITEMS_SHOWN = 8;
 const STOP_WORDS = new Set(
   ('a an and any are can could do does dish dishes for food from get give have how i im in is it its ' +
     'like list me menu much my of on or please price prices cost costs serve sell show some tell the ' +
-    'there this to want what whats which with would you your yours do u r we our about need got')
+    'there this to want what whats which with would you your yours do u r we our about need got halal meat')
     .split(' '),
 );
 
@@ -211,11 +211,15 @@ const INFO_RULES = [
     answer: (t, now) => promotionsAnswer(now),
   },
   {
-    // The data has no allergen, halal, gluten or spice details, so say so honestly.
+    test: (t) => hasAny(t, /\bhalal\b|حلال/),
+    answer: () => `${restaurant.halal}`,
+  },
+  {
+    // The data has no allergen, gluten or spice details, so never say a dish is safe.
     test: (t) =>
-      hasAny(t, /\b(halal|gluten|nuts?|peanuts?|allerg\w*|dairy|lactose|spicy|spice|ingredients?|celiac|egg|eggs|keto)\b/),
+      hasAny(t, /\b(gluten|nuts?|peanuts?|allerg\w*|dairy|lactose|spicy|spice|ingredients?|celiac|egg|eggs|keto)\b/),
     answer: () =>
-      `I don't have allergen or ingredient details in our menu data, so please call us at ${restaurant.phone} and we'll check for you.`,
+      `${restaurant.allergy_notice} You can reach us at ${restaurant.phone}.`,
   },
 ];
 
@@ -234,7 +238,7 @@ function answerFromData(message, now = new Date()) {
 
   if (parts.length) return parts.join('\n\n');
   if (THANKS.test(text)) return `You're welcome! If you need anything else, I'm here, or call ${restaurant.phone}.`;
-  if (GREETING.test(text.trim())) return `Welcome to ${restaurant.name}! ${capabilities()}`;
+  if (GREETING.test(text.trim())) return `Hello, and welcome to ${restaurant.name}. I'm Sarah, the automated assistant. ${capabilities()}`;
   if (OVERVIEW.test(text)) return menuOverview();
   return `Sorry, I don't have an answer for that. ${capabilities()}`;
 }

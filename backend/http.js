@@ -96,6 +96,13 @@ async function checkRateLimitIfPossible(req, res, action, max) {
   }
 }
 
+// Counts an action against the limit and returns whether it is allowed, without answering the request.
+async function isWithinRateLimit(req, action, max) {
+  if ((await countRecentActions(req, action)) >= max) return false;
+  await recordAction(req, action);
+  return true;
+}
+
 const MIN_ADMIN_TOKEN_LENGTH = 24;
 
 // True when ADMIN_TOKEN is set and long enough; admin stays locked otherwise.
@@ -146,6 +153,6 @@ function withErrors(handler) {
 }
 
 module.exports = {
-  sendJson, allowMethods, readJsonBody, requireDatabase, checkRateLimit, checkRateLimitIfPossible, sendTooManyRequests,
+  sendJson, allowMethods, readJsonBody, requireDatabase, checkRateLimit, checkRateLimitIfPossible, isWithinRateLimit, sendTooManyRequests,
   isAdminConfigured, isAdminRequest, isAdminLockedOut, recordFailedAdminLogin, withErrors,
 };

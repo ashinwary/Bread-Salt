@@ -1,5 +1,5 @@
 {
-  "note": "SAMPLE promotions for testing only. They are not real offers, so every one is switched off (\"active\": false). Bread & SaltBot only mentions or applies a promotion when \"active\" is true and today's date, day and time meet its eligibility. Times and dates are Mississauga time (America/Toronto).",
+  "note": "SAMPLE promotions for testing only. They are not real offers, so every one is switched off (\"active\": false). Sarah, the chat assistant, only mentions or applies a promotion when \"active\" is true and today's date, day and time meet its eligibility. Times and dates are Mississauga time (America/Toronto).",
   "timezone": "America/Toronto",
   "promotions": [
     {

@@ -1,7 +1,7 @@
 // Vercel serverless function for POST /api/chat. Uses the same logic as the local Express server.
 // ANTHROPIC_API_KEY comes from the Vercel project's environment variables.
 const { handleChat, CHAT_RATE_LIMIT_PER_HOUR } = require('../backend/chat');
-const { checkRateLimitIfPossible } = require('../backend/http');
+const { checkRateLimitIfPossible, isWithinRateLimit } = require('../backend/http');
 
 module.exports = async (req, res) => {
   if (req.method !== 'POST') {
@@ -25,6 +25,6 @@ module.exports = async (req, res) => {
 
   if (!(await checkRateLimitIfPossible(req, res, 'chat', CHAT_RATE_LIMIT_PER_HOUR))) return;
 
-  const result = await handleChat(body);
+  const result = await handleChat(body, { allowInquiry: () => isWithinRateLimit(req, 'enquiry', 5) });
   res.status(result.status).json(result.body);
 };
