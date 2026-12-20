@@ -34,6 +34,7 @@
   const messages = document.getElementById("chat-messages");
   const form = document.getElementById("chat-form");
   const input = document.getElementById("chat-input");
+  const suggestions = document.getElementById("chat-suggestions");
   if (!chat || !win || !form) return;
 
   function openChat() {
@@ -45,18 +46,30 @@
     input.focus();
   }
 
-  function closeChat() {
+  function closeChat({ returnFocus = true } = {}) {
     chat.classList.remove("is-open");
     toggle.setAttribute("aria-expanded", "false");
     toggle.setAttribute("aria-label", "Open chat");
     setTimeout(() => { if (!chat.classList.contains("is-open")) win.hidden = true; }, 250);
-    toggle.focus();
+    if (returnFocus) toggle.focus();
+  }
+
+  // Keeps phone numbers on one line and in left-to-right order inside Dari, Pashto and Urdu text.
+  function appendWithPhones(bubble, text) {
+    text.split(/(\+?\d[\d\-() ]{5,}\d)/).forEach((part, index) => {
+      if (index % 2 === 0) return bubble.append(part);
+      const phone = document.createElement("span");
+      phone.className = "chat-phone";
+      phone.dir = "ltr";
+      phone.textContent = part;
+      bubble.append(phone);
+    });
   }
 
   // Adds text with https links made clickable. Text nodes only, so nothing is parsed as HTML.
   function appendWithLinks(bubble, text) {
     text.split(/(https:\/\/[^\s<>()،۔]+)/).forEach((part) => {
-      if (!part.startsWith("https://")) return bubble.append(part);
+      if (!part.startsWith("https://")) return appendWithPhones(bubble, part);
       const url = part.replace(/[.,;:!?]+$/, "");
       const link = document.createElement("a");
       link.href = url;
@@ -79,7 +92,7 @@
   }
 
   toggle.addEventListener("click", () => (chat.classList.contains("is-open") ? closeChat() : openChat()));
-  closeBtn.addEventListener("click", closeChat);
+  closeBtn.addEventListener("click", () => closeChat());
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && chat.classList.contains("is-open")) closeChat();
   });
@@ -107,13 +120,22 @@
 
   function setBusy(busy) {
     input.disabled = busy;
+    suggestions.querySelectorAll("button").forEach((button) => { button.disabled = busy; });
     form.querySelector("button[type=submit]").disabled = busy;
     messages.setAttribute("aria-busy", busy ? "true" : "false");
   }
 
-  form.addEventListener("submit", async (e) => {
+  suggestions.addEventListener("click", (e) => {
+    if (e.target.closest("button")) sendMessage(e.target.closest("button").textContent.trim());
+    else if (e.target.closest("a")) closeChat({ returnFocus: false }); // the link opens the catering form on the page
+  });
+
+  form.addEventListener("submit", (e) => {
     e.preventDefault();
-    const text = input.value.trim();
+    sendMessage(input.value.trim());
+  });
+
+  async function sendMessage(text) {
     if (!text || input.disabled) return;
     addBubble(text, "user");
     input.value = "";
@@ -135,7 +157,7 @@
       setBusy(false);
       input.focus();
     }
-  });
+  }
 })();
 
 // Motion: hero slideshow and scroll reveals. Skipped when the visitor prefers reduced motion.
