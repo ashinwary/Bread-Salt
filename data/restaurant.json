@@ -12,6 +12,8 @@
   "phone": "905-277-2521",
   "email": "Info@breadsaltcuisine.com",
   "hours": "Monday - Sunday, 11:00am - 12:00am",
+  "halal": "All meat is halal.",
+  "allergy_notice": "Some dishes may contain ingredients that cause allergies. Please read the ingredients and confirm with the restaurant before ordering.",
   "online_ordering": "https://www.breadsaltcuisine.com/online-ordering/bread-and-salt/menu/order-settings/",
   "logo": "frontend/assets/logo.png"
 }

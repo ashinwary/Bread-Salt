@@ -381,6 +381,7 @@ address { font-style: normal; font-size: 1.1rem; margin-bottom: 0.4rem; }
 }
 .chat-bubble.user { align-self: flex-end; background: var(--pomegranate); color: var(--white); border-bottom-right-radius: 4px; }
 .chat-bubble.bot { align-self: flex-start; background: var(--white); color: var(--ink); border-bottom-left-radius: 4px; box-shadow: 0 1px 3px rgba(22,33,61,0.1); }
+.chat-bubble a { color: inherit; text-decoration: underline; overflow-wrap: anywhere; }
 .chat-bubble.typing { color: var(--ink-soft); font-style: italic; }
 @keyframes bubble-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 

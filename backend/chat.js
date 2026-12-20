@@ -5,6 +5,7 @@ const path = require('path');
 const Anthropic = require('@anthropic-ai/sdk');
 const { logChatExchange } = require('./chatLog');
 const { answerFromData } = require('./faqBot');
+const { INQUIRY_TOOL, saveInquiry } = require('./chatInquiry');
 const { loadPromotionsFile, availablePromotions } = require('./promotions');
 
 const ROOT_DIR = path.join(__dirname, '..');
@@ -15,6 +16,9 @@ const MAX_MESSAGE_LENGTH = 2000;
 const MAX_HISTORY_MESSAGES = 10; // recent turns only, to keep each request small
 // Messages one visitor can send per hour; stops scripts from running up Claude API costs.
 const CHAT_RATE_LIMIT_PER_HOUR = 60;
+const MAX_TOOL_ROUNDS = 3;
+// Sent if an inquiry was saved but the assistant's closing words did not arrive.
+const SAVED_REPLY = 'Thank you. Your details have been passed to our staff, who will contact you to confirm.';
 
 const restaurantData = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'data', 'restaurant.json'), 'utf8'));
 
@@ -72,8 +76,35 @@ function sanitizeHistory(history) {
 }
 
 // Sends the conversation to Claude and returns the reply text, or null if there is none.
-async function askClaude(messages) {
-  const response = await getClient().beta.messages.create({
+// When Claude asks to pass an inquiry to staff, saves it and lets Claude finish its reply.
+async function askClaude(messages, save, client = getClient()) {
+  const turns = [...messages];
+  let saved = false;
+  for (let round = 1; ; round += 1) {
+    let response;
+    try {
+      response = await requestReply(client, turns, round > MAX_TOOL_ROUNDS);
+    } catch (error) {
+      if (saved) return { text: SAVED_REPLY, problem: null };
+      throw error;
+    }
+    const calls = response.stop_reason === 'tool_use' ? response.content.filter((block) => block.type === 'tool_use') : [];
+    if (calls.length === 0 || round > MAX_TOOL_ROUNDS) {
+      const result = readReply(response);
+      return saved && !result.text ? { text: SAVED_REPLY, problem: null } : result;
+    }
+    const results = [];
+    for (const call of calls) {
+      const outcome = call.name === INQUIRY_TOOL.name ? await save(call.input) : { saved: false, message: 'Unknown tool.' };
+      saved = saved || outcome.saved;
+      results.push({ type: 'tool_result', tool_use_id: call.id, content: outcome.message, is_error: !outcome.saved });
+    }
+    turns.push({ role: 'assistant', content: response.content }, { role: 'user', content: results });
+  }
+}
+
+function requestReply(client, messages, isLastRound) {
+  return client.beta.messages.create({
     model: CLAUDE_MODEL,
     max_tokens: 16000,
     output_config: { effort: 'low' }, // quick, conversational replies
@@ -85,9 +116,13 @@ async function askClaude(messages) {
       { type: 'text', text: SYSTEM_PROMPT, cache_control: { type: 'ephemeral' } },
       { type: 'text', text: buildPromotionsBlock() },
     ],
+    tools: [INQUIRY_TOOL],
+    tool_choice: { type: isLastRound ? 'none' : 'auto' },
     messages,
   });
+}
 
+function readReply(response) {
   if (response.stop_reason === 'refusal') {
     const category = response.stop_details && response.stop_details.category;
     return { text: null, problem: `Claude declined to answer (refusal${category ? `: ${category}` : ''}).` };
@@ -122,7 +157,8 @@ function describeClaudeError(error) {
 }
 
 // Validates a request body and returns { status, body } for the HTTP response.
-async function handleChat(requestBody) {
+// `allowInquiry` is an optional per-visitor limit on inquiries saved from the chat.
+async function handleChat(requestBody, { allowInquiry } = {}) {
   const { message, conversationHistory = [] } = requestBody || {};
 
   if (typeof message !== 'string' || message.trim() === '') {
@@ -144,7 +180,7 @@ async function handleChat(requestBody) {
   } else {
     // Tried on every message, so Claude answers again as soon as the key and credit work.
     try {
-      ({ text: reply, problem } = await askClaude(messages));
+      ({ text: reply, problem } = await askClaude(messages, (input) => saveInquiry(input, allowInquiry)));
     } catch (error) {
       problem = describeClaudeError(error);
     }
@@ -164,6 +200,7 @@ async function handleChat(requestBody) {
 
 module.exports = {
   handleChat,
+  askClaude,
   buildSystemPrompt,
   buildPromotionsBlock,
   sanitizeHistory,

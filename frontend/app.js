@@ -16,6 +16,14 @@
   const REQUEST_TIMEOUT_MS = 60000;
   const ERROR_REPLY = "Sorry, I couldn’t reach our chat assistant just now. Please check your connection and try again.";
 
+  // Shown when the chat first opens; not sent to the backend.
+  const GREETINGS = [
+    "Hello, and welcome to Bread & Salt. I’m Sarah, the automated assistant. I can help with the menu, hours, ordering, reservations and catering.",
+    "سلام! چطور می‌توانم کمک‌تان کنم؟",
+    "سلام! څنګه مرسته درسره کولی شم؟",
+    "السلام علیکم! میں آپ کی کیا مدد کر سکتی ہوں؟",
+  ];
+
   // Successful exchanges only, as { role: "user" | "assistant", content }.
   const history = [];
 
@@ -30,6 +38,7 @@
 
   function openChat() {
     win.hidden = false;
+    if (!messages.hasChildNodes()) GREETINGS.forEach((line) => addBubble(line, "bot"));
     requestAnimationFrame(() => chat.classList.add("is-open")); // let the slide-up transition run
     toggle.setAttribute("aria-expanded", "true");
     toggle.setAttribute("aria-label", "Close chat");
@@ -44,11 +53,26 @@
     toggle.focus();
   }
 
-  // textContent (not innerHTML) so user text is never parsed as HTML.
+  // Adds text with https links made clickable. Text nodes only, so nothing is parsed as HTML.
+  function appendWithLinks(bubble, text) {
+    text.split(/(https:\/\/[^\s<>()،۔]+)/).forEach((part) => {
+      if (!part.startsWith("https://")) return bubble.append(part);
+      const url = part.replace(/[.,;:!?]+$/, "");
+      const link = document.createElement("a");
+      link.href = url;
+      link.target = "_blank";
+      link.rel = "noopener";
+      link.textContent = url;
+      bubble.append(link, part.slice(url.length));
+    });
+  }
+
   function addBubble(text, who) {
     const bubble = document.createElement("div");
     bubble.className = "chat-bubble " + who;
-    bubble.textContent = text;
+    bubble.dir = "auto"; // Dari, Pashto and Urdu read right to left
+    if (who === "bot") appendWithLinks(bubble, text);
+    else bubble.textContent = text;
     messages.appendChild(bubble);
     messages.scrollTop = messages.scrollHeight;
     return bubble;
