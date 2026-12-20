@@ -211,7 +211,7 @@ const INFO_RULES = [
     answer: (t, now) => promotionsAnswer(now),
   },
   {
-    test: (t) => hasAny(t, /\bhalal\b|حلال/),
+    test: (t) => hasAny(t, /\bhalal\b/),
     answer: () => `${restaurant.halal}`,
   },
   {
@@ -227,10 +227,28 @@ const GREETING = /^(hi|hello|hey|salam|salaam|assalam\w*|good (morning|afternoon
 const THANKS = /\b(thanks|thank you|thx|cheers|appreciate)\b/;
 const OVERVIEW = /\b(menu|what do you (have|serve|offer)|what kind of food|options|recommend\w*|popular|best)\b/;
 
+const ARABIC_SCRIPT = /[\u0600-\u06FF]/;
+const CALL_US = [
+  'لطفاً با رستورانت تماس بگیرید',
+  'مهرباني وکړئ رستورانت ته زنګ ووهئ',
+  'براہ کرم ریسٹورنٹ کو فون کریں',
+];
+
+// The keyword rules only read English. For Dari, Pashto and Urdu messages, always include the
+// allergy notice and phone number, so an allergy this helper can't read is never passed over.
+function answerInOtherScript(text) {
+  return [
+    /حلال/.test(text) ? restaurant.halal : null,
+    ...CALL_US.map((line) => `${line}: ${restaurant.phone}`),
+    `I can only give full answers in English right now. ${restaurant.allergy_notice}`,
+  ].filter(Boolean).join('\n');
+}
+
 // Returns a reply string built only from the data files. Never throws for normal text.
 // `now` decides which promotions are eligible; it defaults to the current time.
 function answerFromData(message, now = new Date()) {
   const text = String(message || '').toLowerCase();
+  if (ARABIC_SCRIPT.test(text)) return answerInOtherScript(text);
   const parts = INFO_RULES.filter((rule) => rule.test(text)).map((rule) => rule.answer(text, now));
 
   const items = findMenuItems(message);
