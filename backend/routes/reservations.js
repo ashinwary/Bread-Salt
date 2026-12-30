@@ -1,6 +1,7 @@
 // POST /api/reservations: a table request. Staff confirm it from the admin page.
 const { query } = require('../db');
 const { sendJson, allowMethods, readJsonBody, requireDatabase, checkRateLimit, withErrors } = require('../http');
+const { alertStaff } = require('../notify');
 const v = require('../validate');
 
 module.exports = withErrors(async (req, res) => {
@@ -27,6 +28,7 @@ module.exports = withErrors(async (req, res) => {
      VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id, status`,
     [values.name, values.phone, values.email, values.partySize, values.date, values.time, values.notes],
   );
+  await alertStaff(`New table request for ${values.partySize} on ${values.date} at ${values.time}`);
   sendJson(res, 201, {
     id: row.id,
     status: row.status,

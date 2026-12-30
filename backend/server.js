@@ -7,7 +7,7 @@ require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
 
 const express = require('express');
 const { handleChat, CHAT_RATE_LIMIT_PER_HOUR } = require('./chat');
-const { checkRateLimitIfPossible, isWithinRateLimit } = require('./http');
+const { checkRateLimitIfPossible, isWithinRateLimit, isWithinChatBudget } = require('./http');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -18,7 +18,10 @@ app.use(express.static(FRONTEND_DIR));
 
 app.post('/api/chat', async (req, res) => {
   if (!(await checkRateLimitIfPossible(req, res, 'chat', CHAT_RATE_LIMIT_PER_HOUR))) return;
-  const result = await handleChat(req.body, { allowInquiry: () => isWithinRateLimit(req, 'enquiry', 5) });
+  const result = await handleChat(req.body, {
+    allowInquiry: () => isWithinRateLimit(req, 'enquiry', 5),
+    allowClaude: isWithinChatBudget,
+  });
   res.status(result.status).json(result.body);
 });
 
