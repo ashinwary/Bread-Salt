@@ -1,6 +1,7 @@
 // POST /api/enquiries: catering or private event enquiry.
 const { query } = require('../db');
 const { sendJson, allowMethods, readJsonBody, requireDatabase, checkRateLimit, withErrors } = require('../http');
+const { alertStaff } = require('../notify');
 const v = require('../validate');
 
 module.exports = withErrors(async (req, res) => {
@@ -30,5 +31,6 @@ module.exports = withErrors(async (req, res) => {
      VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id, status`,
     [values.type, values.name, values.phone, values.email, values.eventDate, values.guests, values.details],
   );
+  await alertStaff(values.type === 'catering' ? 'New catering enquiry' : 'New private event enquiry');
   sendJson(res, 201, { id: row.id, status: row.status, message: 'Thanks! Our events team will be in touch soon.' });
 });

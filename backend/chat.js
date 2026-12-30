@@ -15,7 +15,7 @@ const CLAUDE_MODEL = 'claude-opus-5-5';
 const MAX_MESSAGE_LENGTH = 2000;
 const MAX_HISTORY_MESSAGES = 10; // recent turns only, to keep each request small
 // Messages one visitor can send per hour; stops scripts from running up Claude API costs.
-const CHAT_RATE_LIMIT_PER_HOUR = 60;
+const CHAT_RATE_LIMIT_PER_HOUR = 20;
 const MAX_TOOL_ROUNDS = 3;
 // Sent if an inquiry was saved but the assistant's closing words did not arrive.
 const SAVED_REPLY = 'Thank you. Your details have been passed to our staff, who will contact you to confirm.';
@@ -158,7 +158,8 @@ function describeClaudeError(error) {
 
 // Validates a request body and returns { status, body } for the HTTP response.
 // `allowInquiry` is an optional per-visitor limit on inquiries saved from the chat.
-async function handleChat(requestBody, { allowInquiry } = {}) {
+// `allowClaude` is the site-wide daily limit; when it says no, the free built-in helper answers.
+async function handleChat(requestBody, { allowInquiry, allowClaude = async () => true } = {}) {
   const { message, conversationHistory = [] } = requestBody || {};
 
   if (typeof message !== 'string' || message.trim() === '') {
@@ -177,6 +178,8 @@ async function handleChat(requestBody, { allowInquiry } = {}) {
   let problem = null;
   if (!hasApiKey()) {
     problem = 'ANTHROPIC_API_KEY is not set.';
+  } else if (!(await allowClaude())) {
+    problem = 'The daily AI limit was reached or could not be checked (CHAT_DAILY_LIMIT).';
   } else {
     // Tried on every message, so Claude answers again as soon as the key and credit work.
     try {

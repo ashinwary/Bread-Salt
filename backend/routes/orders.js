@@ -129,8 +129,12 @@ async function getOrderStatus(req, res) {
   });
 }
 
+// The site sends customers to the restaurant's own ordering page, so this stays closed unless ORDERS_ENABLED is "true".
+const isOrderingOpen = () => (process.env.ORDERS_ENABLED || '').trim() === 'true';
+
 module.exports = withErrors(async (req, res) => {
   if (!allowMethods(req, res, ['GET', 'POST'])) return;
+  if (!isOrderingOpen()) return sendJson(res, 404, { error: 'Online ordering is not available here. Please call the restaurant.' });
   if (req.method === 'POST') return placeOrder(req, res);
   return getOrderStatus(req, res);
 });

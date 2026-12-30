@@ -17,6 +17,9 @@ See `.env.example` at the repo root. Never commit real values.
 | `ADMIN_TOKEN` | Password for `/admin.html` and `/api/admin`. At least 24 characters, or admin stays locked. |
 | `IP_HASH_SALT` | Salt for hashing visitor IPs in spam limits (raw IPs are never stored). |
 | `ANTHROPIC_API_KEY` | Chatbot (`/api/chat`). Optional: without it, or when the API fails (for example no credit), the chat answers from `data/` with the free built-in helper (`backend/faqBot.js`), and switches back to Claude automatically once the key works. |
+| `CHAT_DAILY_LIMIT` | AI chat replies per 24 hours for the whole site (default 300). Beyond it, or without a database, the built-in helper answers. |
+| `RESEND_API_KEY`, `ALERT_FROM`, `ALERT_TO` | Email alerts to staff about new requests. Optional: without them, staff must check the admin page. |
+| `ORDERS_ENABLED` | `true` opens `/api/orders`; otherwise it answers 404. |
 
 ## Run locally
 
@@ -40,7 +43,7 @@ All request bodies are JSON (`Content-Type: application/json`). Validation error
 | `POST /api/reservations` | `{ name, phone, email?, partySize, date: "YYYY-MM-DD", time: "HH:MM", notes? }` |
 | `POST /api/enquiries` | Catering / private events: `{ type: "catering" \| "private_event", name, phone? , email?, eventDate?, guests?, details }` (phone or email required) |
 | `POST /api/contact` | `{ name, phone?, email?, message }` (phone or email required) |
-| `POST /api/orders` | Pickup order, paid at the restaurant: `{ name, phone, email?, pickupTime?: "HH:MM" (today), notes?, items: [{ priceId, quantity, notes? }] }`. Returns `id`, `lookupToken`, items and a pre-tax `subtotal`. |
+| `POST /api/orders` | Off unless `ORDERS_ENABLED=true`. Pickup order, paid at the restaurant: `{ name, phone, email?, pickupTime?: "HH:MM" (today), notes?, items: [{ priceId, quantity, notes? }] }`. Returns `id`, `lookupToken`, items and a pre-tax `subtotal`. |
 | `GET /api/orders?id=&token=` | Order status for the customer. |
 | `GET /api/admin?resource=orders\|reservations\|enquiries\|contact\|chat[&status=][&limit=]` | Staff list (Bearer `ADMIN_TOKEN`). `&id=` with `orders` returns one order with items. |
 | `PATCH /api/admin` | `{ resource, id, status }` updates a record's status. |

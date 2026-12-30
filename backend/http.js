@@ -1,6 +1,6 @@
 // Small request/response helpers that work with both Express and Vercel's Node functions.
 const crypto = require('crypto');
-const { isDatabaseConfigured, query } = require('./db');
+const { isDatabaseConfigured, query, withTransaction } = require('./db');
 
 function sendJson(res, status, body) {
   res.status(status).json(body);
@@ -65,7 +65,11 @@ async function countRecentActions(req, action) {
 
 async function recordAction(req, action) {
   await query('INSERT INTO rate_limits (ip_hash, action) VALUES ($1, $2)', [clientIpHash(req), action]);
-  // Keep the table small: drop entries older than a day.
+  await dropOldEntries();
+}
+
+// Keeps the table small. A day is the longest window in use.
+async function dropOldEntries() {
   await query("DELETE FROM rate_limits WHERE created_at < now() - interval '1 day'");
 }
 
@@ -74,14 +78,46 @@ function sendTooManyRequests(res) {
   sendJson(res, 429, { error: 'Too many requests. Please try again later or call the restaurant.' });
 }
 
-// Returns false (and answers 429) once a visitor has made `max` submissions of `action` within the window.
-async function checkRateLimit(req, res, action, max) {
-  if ((await countRecentActions(req, action)) >= max) {
-    sendTooManyRequests(res);
+// Counts and records in one locked step, so requests sent at the same moment can't slip past the limit together.
+async function takeSlot(who, action, max, windowMinutes) {
+  return withTransaction(async (client) => {
+    await client.query('SELECT pg_advisory_xact_lock(hashtext($1))', [`${who}:${action}`]);
+    const { rows } = await client.query(
+      `SELECT count(*)::int AS count FROM rate_limits
+       WHERE ip_hash = $1 AND action = $2 AND created_at > now() - make_interval(mins => $3)`,
+      [who, action, windowMinutes],
+    );
+    if (rows[0].count >= max) return false;
+    await client.query('INSERT INTO rate_limits (ip_hash, action) VALUES ($1, $2)', [who, action]);
+    return true;
+  });
+}
+
+const DEFAULT_CHAT_DAILY_LIMIT = 300;
+
+// AI chat messages allowed per 24 hours for the whole site. CHAT_DAILY_LIMIT changes it; 0 turns the AI off.
+function chatDailyLimit(env = process.env) {
+  const raw = (env.CHAT_DAILY_LIMIT || '').trim();
+  return /^\d+$/.test(raw) ? Number(raw) : DEFAULT_CHAT_DAILY_LIMIT;
+}
+
+// Whether one more AI reply fits the site-wide daily limit. Says no when the limit can't be checked, because each
+// reply costs money; the chat then answers with the free built-in helper.
+async function isWithinChatBudget() {
+  if (!isDatabaseConfigured()) return false;
+  try {
+    return await takeSlot('all-visitors', 'chat_ai', chatDailyLimit(), 24 * 60);
+  } catch (error) {
+    console.error('AI chat limit could not be checked:', error.message);
     return false;
   }
-  await recordAction(req, action);
-  return true;
+}
+
+// Returns false (and answers 429) once a visitor has made `max` submissions of `action` within the window.
+async function checkRateLimit(req, res, action, max) {
+  if (await isWithinRateLimit(req, action, max)) return true;
+  sendTooManyRequests(res);
+  return false;
 }
 
 // Like checkRateLimit, but never blocks because of a database problem: used where the
@@ -98,8 +134,8 @@ async function checkRateLimitIfPossible(req, res, action, max) {
 
 // Counts an action against the limit and returns whether it is allowed, without answering the request.
 async function isWithinRateLimit(req, action, max) {
-  if ((await countRecentActions(req, action)) >= max) return false;
-  await recordAction(req, action);
+  if (!(await takeSlot(clientIpHash(req), action, max, RATE_LIMIT_WINDOW_MINUTES))) return false;
+  await dropOldEntries();
   return true;
 }
 
@@ -154,5 +190,6 @@ function withErrors(handler) {
 
 module.exports = {
   sendJson, allowMethods, readJsonBody, requireDatabase, checkRateLimit, checkRateLimitIfPossible, isWithinRateLimit, sendTooManyRequests,
+  isWithinChatBudget, chatDailyLimit,
   isAdminConfigured, isAdminRequest, isAdminLockedOut, recordFailedAdminLogin, withErrors,
 };

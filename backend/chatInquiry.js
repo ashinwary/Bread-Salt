@@ -1,6 +1,7 @@
 // Lets the chat assistant pass a catering, event or general inquiry to staff.
 // Rows go to the same tables as the website forms, so staff see them on the admin page.
 const { isDatabaseConfigured, query } = require('./db');
+const { alertStaff } = require('./notify');
 const v = require('./validate');
 
 const INQUIRY_TOOL = {
@@ -63,6 +64,7 @@ async function saveInquiry(input, allowInquiry = async () => true, db = { isData
     } else {
       await db.query('INSERT INTO contact_messages (name, phone, message) VALUES ($1, $2, $3)', [values.name, values.phone, details]);
     }
+    await alertStaff(isEvent ? 'New event or catering enquiry from the chat' : 'New question from the chat');
     return { saved: true, message: 'Saved for staff.' };
   } catch (error) {
     console.error('Chat inquiry not saved:', error.message);

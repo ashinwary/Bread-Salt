@@ -1,6 +1,7 @@
 // POST /api/contact: a general message to the restaurant.
 const { query } = require('../db');
 const { sendJson, allowMethods, readJsonBody, requireDatabase, checkRateLimit, withErrors } = require('../http');
+const { alertStaff } = require('../notify');
 const v = require('../validate');
 
 module.exports = withErrors(async (req, res) => {
@@ -26,5 +27,6 @@ module.exports = withErrors(async (req, res) => {
     'INSERT INTO contact_messages (name, phone, email, message) VALUES ($1, $2, $3, $4) RETURNING id, status',
     [values.name, values.phone, values.email, values.message],
   );
+  await alertStaff('New message');
   sendJson(res, 201, { id: row.id, status: row.status, message: 'Thanks for your message! We will get back to you soon.' });
 });
